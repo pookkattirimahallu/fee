@@ -321,6 +321,7 @@
           <span id="syncStatusText" style="font-size:0.78rem; color:var(--primary); font-weight:600;">സിങ്ക് ✓</span>
         </div>
         <div class="btn-row">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openMySignModal()">✍️ എന്റെ ഒപ്പ്</button>
           <a id="openSheetLink" href="#" target="_blank" class="btn btn-outline btn-sm">📊 Google Sheet</a>
           <button type="button" class="btn btn-primary btn-sm" onclick="runFullSync()">☁️ സിങ്ക്</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="logoutAdmin()">പുറത്തുകടക്കുക</button>
@@ -919,9 +920,69 @@
         <label>സ്റ്റാറ്റസ്</label>
         <select id="amStatus"><option value="Active">Active (സജീവം)</option><option value="Disabled">Disabled (നിർത്തിവെച്ചു)</option></select>
       </div>
+      <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:11px; margin:10px 0 12px;">
+        <div style="font-size:0.83rem; font-weight:700; color:var(--primary); margin-bottom:6px;">✍️ ഈ അഡ്മിന്റെ സ്വന്തം ഡിജിറ്റൽ ഒപ്പ് (രസീതിൽ തനിയെ വരാൻ)</div>
+        <div class="field" style="margin-bottom:7px;">
+          <label>ഒപ്പിന് താഴെയുള്ള പേര് / പദവി (ഐച്ഛികം)</label>
+          <input id="amSignLabel" type="text" placeholder="ഉദാ: അബ്ദുള്ള ഹാജി (ട്രഷറർ)" />
+        </div>
+        <div class="field" style="margin-bottom:7px;">
+          <label>ഒപ്പിന്റെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (അല്ലെങ്കിൽ താഴെ വരയ്ക്കുക)</label>
+          <input id="amSignFile" type="file" accept="image/*" onchange="handleImgUpload(this, 'admin_sign')" />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:9px; align-items:center;">
+          <div class="sign-pad-wrap"><canvas id="amSignPadCanvas" width="220" height="76"></canvas></div>
+          <div>
+            <div class="btn-row" style="margin-bottom:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="applyAmSignPad()">✅ ഒപ്പ് ഉപയോഗിക്കുക</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="clearCanvasById('amSignPadCanvas')">🧹 മായ്ക്കുക</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px;">
+              <img id="amSignPrev" style="max-height:42px; max-width:120px; border:1px solid var(--border); border-radius:6px; background:#fff; padding:2px; display:none;" />
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearAmSign()">ഒഴിവാക്കുക</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="btn-row" style="justify-content:flex-end;">
         <button type="button" class="btn btn-secondary" onclick="closeModal('adminAccountModal')">റദ്ദാക്കുക</button>
         <button type="button" class="btn btn-primary" onclick="submitAdminAccount()">💾 സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Digital Signature Modal (For ANY logged-in admin: President/Secretary/Treasurer/Collector) -->
+  <div id="mySignModal" class="modal-backdrop">
+    <div class="modal" style="max-width:460px;">
+      <div class="card-title"><span>✍️ എന്റെ ഡിജിറ്റൽ ഒപ്പ്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('mySignModal')">✕</button></div>
+      <div class="helper" id="msHelper">നിങ്ങൾ ലോഗിൻ ചെയ്ത് നൽകുന്ന എല്ലാ രസീതുകളിലും താഴെ സേവ് ചെയ്യുന്ന നിങ്ങളുടെ സ്വന്തം ഒപ്പായിരിക്കും വരുന്നത്.</div>
+      <div class="field">
+        <label>ഒപ്പിന് താഴെ കാണേണ്ട പേര് / പദവി</label>
+        <input id="msSignLabel" type="text" placeholder="ഉദാ: അബ്ദുള്ള ഹാജി (ട്രഷറർ)" />
+      </div>
+      <div class="field">
+        <label>ഒപ്പിന്റെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (അല്ലെങ്കിൽ താഴെ വരയ്ക്കുക)</label>
+        <input id="msSignFile" type="file" accept="image/*" onchange="handleImgUpload(this, 'my_sign')" />
+      </div>
+      <div style="background:#f9fafb; border:1px solid var(--border); border-radius:11px; padding:11px; margin-bottom:12px;">
+        <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">✍️ വിരൽ / മൗസ് ഉപയോഗിച്ച് ഒപ്പ് വരയ്ക്കുക:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div class="sign-pad-wrap"><canvas id="mySignPadCanvas" width="230" height="80"></canvas></div>
+          <div>
+            <div class="btn-row" style="margin-bottom:7px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="applyMySignPad()">✅ ഈ ഒപ്പ് ഉപയോഗിക്കുക</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="clearCanvasById('mySignPadCanvas')">🧹 മായ്ക്കുക</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px;">
+              <img id="msSignPrev" style="max-height:44px; max-width:125px; border:1px solid var(--border); border-radius:6px; background:#fff; padding:2px; display:none;" />
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearMySign()">ഒപ്പ് ഒഴിവാക്കുക</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('mySignModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitMySignature()">💾 എന്റെ ഒപ്പ് സേവ് ചെയ്യുക</button>
       </div>
     </div>
   </div>
@@ -984,13 +1045,13 @@
 
 <script>
   // MahalluCode.js Deploy ചെയ്ത ശേഷം ലഭിക്കുന്ന Web App URL താഴെ നൽകുക:
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz8_svCXyKkAAQ3njkEhnbxqvwjanW3zqw9zV5HRLuHADWdqWKsnu_ok7bpacFHg3BurQ/exec';
+  const SCRIPT_URL = 'PASTE_MAHALLU_WEB_APP_URL_HERE';
 
   const ML_MONTHS = ['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
   let STATE = {
     admUser: '', admPass: '', pubInfo: null, adminData: null, lastMemberLedger: null,
     selectedCollectLedger: null, selectedReportLedger: null, isGuestCollect: false,
-    lastReceipt: null, logoData: '', signData: '', activeTab: 'dash',
+    lastReceipt: null, logoData: '', signData: '', amSignData: '', mySignData: '', activeTab: 'dash',
     memAuth: { query: '', pin: '' }, sentMap: {}, filteredRepRows: [],
     memberMap: new Map(), receiptMap: new Map(), fundMap: new Map(),
     bulkQueue: { active: false, mode: 'pending', ids: [], idx: 0, sent: 0, skipped: 0, awaiting: false },
@@ -1650,10 +1711,41 @@
       relationName: m.relationName, houseName: m.houseName, wardArea: m.wardArea, mobile: m.mobile,
       displayItems: r.items.map(it => /^\d{4}-\d{2}$/.test(it) ? formatYM(it) : it).join(', '),
       totalAmount: r.total, mode: r.mode, collectedBy: r.collectedBy, collectedRole: r.collectedRole,
-      remainingPending: d.totalPending, receiptSignature: d.receiptSignature || ''
+      remainingPending: d.totalPending,
+      receiptSignature: r.receiptSignature || d.receiptSignature || '',
+      receiptSignLabel: r.receiptSignLabel || ''
     };
     STATE.lastReceipt = obj;
     openReceiptModal(obj, true);
+  }
+
+  function resolveReceiptSigClient(r, isPublic, s) {
+    const defSig = s.signature || '';
+    const defLbl = s.signLabel || 'സെക്രട്ടറി / ട്രഷറർ';
+    if (r && r.receiptSignature) {
+      return { signature: r.receiptSignature, signLabel: r.receiptSignLabel || defLbl };
+    }
+    if (isPublic) {
+      return { signature: '', signLabel: (r && r.receiptSignLabel) || defLbl };
+    }
+    const admins = (STATE.adminData && STATE.adminData.admins) || [];
+    const by = String((r && r.collectedBy) || '').trim().toLowerCase();
+    const role = String((r && r.collectedRole) || '').trim().toLowerCase();
+    let matched = null;
+    if (by) {
+      matched = admins.find(a => (a.fullName || '').toLowerCase() === by && (!role || (a.role || '').toLowerCase() === role))
+        || admins.find(a => (a.fullName || '').toLowerCase() === by || (a.username || '').toLowerCase() === by);
+    }
+    if (matched && matched.signature) {
+      return {
+        signature: matched.signature,
+        signLabel: matched.signLabel || (matched.fullName + (matched.role ? ' (' + matched.role + ')' : ''))
+      };
+    }
+    return {
+      signature: defSig,
+      signLabel: (matched && matched.signLabel) ? matched.signLabel : defLbl
+    };
   }
 
   function openReceiptModal(r, isPublic) {
@@ -1692,10 +1784,10 @@
       new QRCode(qb, { text: txt, width: 72, height: 72, correctLevel: QRCode.CorrectLevel.M });
       qCap.textContent = s.receiptQrMode === 'upi' ? ('UPI: ' + s.upiId) : 'വെരിഫൈഡ് QR';
     }
+    const resolvedSig = resolveReceiptSigClient(r, isPublic, s);
     const si = document.getElementById('rcSignImg');
-    const sigSrc = isPublic ? (r.receiptSignature || '') : (s.signature || '');
-    if (sigSrc) { si.src = sigSrc; si.style.display = 'block'; } else si.style.display = 'none';
-    document.getElementById('rcSignLbl').textContent = s.signLabel || 'സെക്രട്ടറി / ട്രഷറർ';
+    if (resolvedSig.signature) { si.src = resolvedSig.signature; si.style.display = 'block'; } else si.style.display = 'none';
+    document.getElementById('rcSignLbl').textContent = resolvedSig.signLabel || 'സെക്രട്ടറി / ട്രഷറർ';
     openModal('receiptModal');
   }
 
@@ -2174,8 +2266,8 @@
     const d = STATE.adminData; if (!d) return;
     const s = d.settings;
     // Admins Table
-    document.getElementById('adminsListWrap').innerHTML = '<table><thead><tr><th>പേര്</th><th>പദവി (Role)</th><th>യൂസർനെയിം</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead><tbody>' +
-      (d.admins || []).map(a => `<tr><td><b>${esc(a.fullName)}</b>${a.mobile ? `<br><span style="font-size:0.72rem;color:var(--muted)">${esc(a.mobile)}</span>` : ''}</td><td><span class="badge badge-blue">${esc(a.role)}</span></td><td>${esc(a.username)}</td><td><span class="badge ${a.status==='Active'?'badge-green':'badge-red'}">${esc(a.status)}</span></td><td class="btn-row"><button type="button" class="btn btn-secondary btn-sm" onclick="openAdminAccountModal('${esc(a.adminId)}')">എഡിറ്റ്</button>${a.adminId !== d.currentAdmin.adminId ? `<button type="button" class="btn btn-danger btn-sm" onclick="delAdminAccount('${esc(a.adminId)}')">🗑️</button>` : ''}</td></tr>`).join('') + '</tbody></table>';
+    document.getElementById('adminsListWrap').innerHTML = '<table><thead><tr><th>പേര്</th><th>പദവി (Role)</th><th>യൂസർനെയിം</th><th>ഡിജിറ്റൽ ഒപ്പ്</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead><tbody>' +
+      (d.admins || []).map(a => `<tr><td><b>${esc(a.fullName)}</b>${a.mobile ? `<br><span style="font-size:0.72rem;color:var(--muted)">${esc(a.mobile)}</span>` : ''}</td><td><span class="badge badge-blue">${esc(a.role)}</span></td><td>${esc(a.username)}</td><td>${a.signature ? '<span class="badge badge-green">✍️ ഒപ്പ് ഉണ്ട് ✓</span>' : '<span class="badge badge-gray">പൊതു ഒപ്പ്</span>'}</td><td><span class="badge ${a.status==='Active'?'badge-green':'badge-red'}">${esc(a.status)}</span></td><td class="btn-row"><button type="button" class="btn btn-secondary btn-sm" onclick="openAdminAccountModal('${esc(a.adminId)}')">എഡിറ്റ്</button>${a.adminId !== d.currentAdmin.adminId ? `<button type="button" class="btn btn-danger btn-sm" onclick="delAdminAccount('${esc(a.adminId)}')">🗑️</button>` : ''}</td></tr>`).join('') + '</tbody></table>';
 
     // Fee Mode
     document.getElementById('setFeeMode').value = s.feeMode || 'INDIVIDUAL';
@@ -2279,17 +2371,25 @@
   }
 
   function openAdminAccountModal(aid) {
+    document.getElementById('amSignFile').value = '';
+    clearCanvasById('amSignPadCanvas');
     if (!aid) {
       document.getElementById('amTitle').textContent = 'പുതിയ അഡ്മിൻ ചേർക്കുക'; document.getElementById('amIsNew').value = '1'; document.getElementById('amId').value = '';
       document.getElementById('amName').value = ''; document.getElementById('amRole').value = 'Secretary'; document.getElementById('amUser').value = '';
       document.getElementById('amMob').value = ''; document.getElementById('amPass').value = ''; document.getElementById('amStatus').value = 'Active';
       document.getElementById('amPassOpt').textContent = '*';
+      document.getElementById('amSignLabel').value = '';
+      STATE.amSignData = '';
+      document.getElementById('amSignPrev').style.display = 'none';
     } else {
       const a = (STATE.adminData.admins || []).find(x => x.adminId === aid); if (!a) return;
       document.getElementById('amTitle').textContent = 'അഡ്മിൻ എഡിറ്റ് (' + a.adminId + ')'; document.getElementById('amIsNew').value = '0'; document.getElementById('amId').value = aid;
       document.getElementById('amName').value = a.fullName; document.getElementById('amRole').value = a.role; document.getElementById('amUser').value = a.username;
       document.getElementById('amMob').value = a.mobile || ''; document.getElementById('amPass').value = ''; document.getElementById('amStatus').value = a.status;
       document.getElementById('amPassOpt').textContent = '(മാറ്റണമെങ്കിൽ മാത്രം)';
+      document.getElementById('amSignLabel').value = a.signLabel || '';
+      STATE.amSignData = a.signature || '';
+      const p = document.getElementById('amSignPrev'); p.src = STATE.amSignData; p.style.display = STATE.amSignData ? 'block' : 'none';
     }
     openModal('adminAccountModal');
   }
@@ -2303,7 +2403,9 @@
         role: document.getElementById('amRole').value,
         newUsername: newU, newPassword: newP,
         mobile: document.getElementById('amMob').value.trim(),
-        status: document.getElementById('amStatus').value
+        status: document.getElementById('amStatus').value,
+        signature: STATE.amSignData,
+        signLabel: document.getElementById('amSignLabel').value.trim()
       }, 'സേവ് ചെയ്യുന്നു...');
       if (res.updatedSelf) {
         STATE.admUser = newU;
@@ -2391,21 +2493,53 @@
     downloadCSV(`Statement_${l.member.memberId}.csv`, ['Date','Receipt No','Details','Mode','Collected By','Amount'], l.recentReceipts.map(r => [r.date, r.receiptNo, r.items.join(' | '), r.mode, r.collectedBy, r.total]));
   }
 
-  /* ==================== IMAGE UPLOAD & SIGNATURE PAD ==================== */
-  let signDraw = false;
-  function initSignPad() {
-    const c = document.getElementById('signPadCanvas'); if (!c) return;
-    const ctx = c.getContext('2d'); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  /* ==================== IMAGE UPLOAD & MULTI-ADMIN SIGNATURE PADS ==================== */
+  function attachCanvasPad(canvasId) {
+    const c = document.getElementById(canvasId); if (!c) return;
+    const ctx = c.getContext('2d'); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    let drawing = false;
     const pos = e => { const r = c.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) }; };
-    c.addEventListener('mousedown', e => { signDraw = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-    c.addEventListener('mousemove', e => { if (!signDraw) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-    window.addEventListener('mouseup', () => signDraw = false);
-    c.addEventListener('touchstart', e => { e.preventDefault(); signDraw = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
-    c.addEventListener('touchmove', e => { if (!signDraw) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
-    c.addEventListener('touchend', () => signDraw = false);
+    c.addEventListener('mousedown', e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    c.addEventListener('mousemove', e => { if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener('mouseup', () => { drawing = false; });
+    c.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+    c.addEventListener('touchmove', e => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+    c.addEventListener('touchend', () => { drawing = false; });
   }
-  function clearSignPad() { const c = document.getElementById('signPadCanvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
-  function applySignPad() { STATE.signData = document.getElementById('signPadCanvas').toDataURL('image/png'); const p = document.getElementById('setSignPrev'); p.src = STATE.signData; p.style.display = 'block'; toast('ഒപ്പ് തിരഞ്ഞെടുത്തു! ഇനി സേവ് അമർത്തുക.'); }
+  function initSignPad() {
+    attachCanvasPad('signPadCanvas');
+    attachCanvasPad('amSignPadCanvas');
+    attachCanvasPad('mySignPadCanvas');
+  }
+  function clearCanvasById(id) { const c = document.getElementById(id); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+  function clearSignPad() { clearCanvasById('signPadCanvas'); }
+  function applySignPad() { STATE.signData = document.getElementById('signPadCanvas').toDataURL('image/png'); const p = document.getElementById('setSignPrev'); p.src = STATE.signData; p.style.display = 'block'; toast('പൊതു ഒപ്പ് തിരഞ്ഞെടുത്തു! ഇനി സേവ് അമർത്തുക.'); }
+  function applyAmSignPad() { STATE.amSignData = document.getElementById('amSignPadCanvas').toDataURL('image/png'); const p = document.getElementById('amSignPrev'); p.src = STATE.amSignData; p.style.display = 'block'; toast('അഡ്മിൻ ഒപ്പ് തിരഞ്ഞെടുത്തു! ഇനി സേവ് അമർത്തുക.'); }
+  function clearAmSign() { STATE.amSignData = ''; document.getElementById('amSignPrev').style.display = 'none'; document.getElementById('amSignFile').value = ''; clearCanvasById('amSignPadCanvas'); }
+  function applyMySignPad() { STATE.mySignData = document.getElementById('mySignPadCanvas').toDataURL('image/png'); const p = document.getElementById('msSignPrev'); p.src = STATE.mySignData; p.style.display = 'block'; toast('ഒപ്പ് തിരഞ്ഞെടുത്തു! ഇനി "എന്റെ ഒപ്പ് സേവ് ചെയ്യുക" അമർത്തുക.'); }
+  function clearMySign() { STATE.mySignData = ''; document.getElementById('msSignPrev').style.display = 'none'; document.getElementById('msSignFile').value = ''; clearCanvasById('mySignPadCanvas'); }
+  function openMySignModal() {
+    if (!STATE.adminData || !STATE.adminData.currentAdmin) return;
+    const ca = STATE.adminData.currentAdmin;
+    document.getElementById('msHelper').innerHTML = `<b>${esc(ca.fullName)} (${esc(ca.role)})</b> — നിങ്ങൾ ലോഗിൻ ചെയ്ത് നൽകുന്ന എല്ലാ രസീതുകളിലും നിങ്ങളുടെ ഈ ഡിജിറ്റൽ ഒപ്പായിരിക്കും തനിയെ വരുന്നത്.`;
+    document.getElementById('msSignLabel').value = ca.signLabel || (ca.fullName + ' (' + ca.role + ')');
+    document.getElementById('msSignFile').value = '';
+    clearCanvasById('mySignPadCanvas');
+    STATE.mySignData = ca.signature || '';
+    const p = document.getElementById('msSignPrev'); p.src = STATE.mySignData; p.style.display = STATE.mySignData ? 'block' : 'none';
+    openModal('mySignModal');
+  }
+  async function submitMySignature() {
+    try {
+      const res = await apiCall('saveMySignature', {
+        signature: STATE.mySignData,
+        signLabel: document.getElementById('msSignLabel').value.trim()
+      }, 'നിങ്ങളുടെ ഒപ്പ് സേവ് ചെയ്യുന്നു...');
+      closeModal('mySignModal');
+      toast(res.message);
+      await refreshAdminData(true);
+    } catch (e) {}
+  }
   function clearLogo() { STATE.logoData = ''; document.getElementById('setLogoPrev').style.display = 'none'; }
   function handleImgUpload(inp, target) {
     const f = inp.files[0]; if (!f) return;
@@ -2413,11 +2547,13 @@
     r.onload = e => {
       const img = new Image();
       img.onload = () => {
-        const ms = target === 'sign' ? 240 : 160; let w = img.width, h = img.height;
+        const ms = target === 'logo' ? 160 : 240; let w = img.width, h = img.height;
         if (w > h && w > ms) { h = Math.round(h * ms / w); w = ms; } else if (h >= w && h > ms) { w = Math.round(w * ms / h); h = ms; }
         const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
         const du = c.toDataURL('image/png');
         if (target === 'logo') { STATE.logoData = du; const p = document.getElementById('setLogoPrev'); p.src = du; p.style.display = 'block'; }
+        else if (target === 'admin_sign') { STATE.amSignData = du; const p = document.getElementById('amSignPrev'); p.src = du; p.style.display = 'block'; }
+        else if (target === 'my_sign') { STATE.mySignData = du; const p = document.getElementById('msSignPrev'); p.src = du; p.style.display = 'block'; }
         else { STATE.signData = du; const p = document.getElementById('setSignPrev'); p.src = du; p.style.display = 'block'; }
       };
       img.src = e.target.result;
