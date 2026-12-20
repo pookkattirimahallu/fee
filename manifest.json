@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Pookkattiri Mahallu — പൂക്കാട്ടിരി മഹല്ല്",
+  "short_name": "Pookkattiri Mahallu",
+  "description": "പൂക്കാട്ടിരി മഹല്ല് — മാസവരി, പ്രത്യേക പിരിവുകൾ & അറിയിപ്പുകൾ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#065f46",
+  "lang": "ml",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

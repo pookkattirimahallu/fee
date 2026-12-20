@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>പൂക്കാട്ടിരി മഹല്ല് — Pookkattiri Mahallu</title>
+  <meta name="theme-color" content="#065f46" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pookkattiri Mahallu" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #065f46; --primary-light: #047857; --accent: #0f766e;
+      --danger: #dc2626; --danger-soft: #fef2f2; --warn: #d97706; --warn-soft: #fffbeb;
+      --info: #1d4ed8; --info-soft: #eff6ff;
+      --bg: #f3f6f4; --card: #ffffff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Malayalam', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    main.container { max-width: 1020px; width: 100%; margin: 0 auto; padding: 14px; flex: 1; }
+    .topbar { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 14px; box-shadow: 0 4px 12px rgba(6,95,70,0.2); }
+    .topbar-inner { max-width: 1020px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .brand > div { flex: 1; text-align: center; min-width: 0; }
+    .brand-logo { width: 48px; height: 48px; border-radius: 12px; background: #fff; object-fit: contain; padding: 3px; display: none; flex-shrink: 0; }
+    .brand h1 { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
+    .brand p { font-size: 0.76rem; opacity: 0.92; }
+    .hdr-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .icon-btn {
+      position: relative; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4);
+      color: #fff; width: 40px; height: 40px; border-radius: 11px; cursor: pointer;
+      font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.3); }
+    .notif-dot {
+      position: absolute; top: -4px; right: -4px; background: #ef4444; color: #fff;
+      font-size: 0.65rem; font-weight: 700; min-width: 18px; height: 18px;
+      border-radius: 999px; display: none; align-items: center; justify-content: center;
+      padding: 0 4px; border: 2px solid var(--primary);
+    }
+    .notif-dot.show { display: inline-flex; }
+    .pwa-banner { background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 13px; padding: 11px 13px; margin-bottom: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pwa-banner-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+    .pwa-banner-info img { width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0; }
+    .pwa-banner-info h4 { font-size: 0.86rem; color: var(--primary); margin: 0; }
+    .pwa-banner-info p { font-size: 0.74rem; color: #374151; margin: 2px 0 0; }
+    .site-footer { max-width: 1020px; width: 100%; margin: 10px auto 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--border); }
+    .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .card-title { font-size: 0.98rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .helper { font-size: 0.8rem; color: var(--muted); background: #f9fafb; border-left: 3px solid var(--primary-light); padding: 8px 11px; border-radius: 6px; margin-bottom: 12px; }
+    .helper.warn { background: var(--warn-soft); border-left-color: var(--warn); color: #92400e; }
+    .helper.danger { background: var(--danger-soft); border-left-color: var(--danger); color: #991b1b; }
+    .helper.info { background: var(--info-soft); border-left-color: var(--info); color: #1e40af; }
+    label { display: block; font-size: 0.81rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 10px; font-family: inherit; font-size: 0.89rem; background: #fff; color: var(--text); outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(4,120,87,0.12); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 11px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: none; text-decoration: none; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; } .btn-secondary { background: #e5e7eb; color: #1f2937; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; } .btn-wa { background: #16a34a; color: #fff; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-box .lbl { font-size: 0.74rem; color: var(--muted); } .stat-box .val { font-size: 1.25rem; font-weight: 700; margin-top: 3px; color: var(--primary); }
+    .stat-box.red .val { color: var(--danger); } .stat-box.amber .val { color: var(--warn); } .stat-box.blue .val { color: var(--info); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 600; }
+    .badge-green { background: #d1fae5; color: #065f46; } .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-amber { background: #fef3c7; color: #92400e; } .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-gray { background: #e5e7eb; color: #374151; }
+    .notice-card { border-radius: 12px; padding: 12px 14px; margin-bottom: 9px; border: 1px solid #a7f3d0; background: #ecfdf5; }
+    .notice-card.urgent { border-color: #fca5a5; background: #fef2f2; }
+    .notice-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .notice-title { font-weight: 700; font-size: 0.92rem; color: var(--primary); }
+    .notice-card.urgent .notice-title { color: #991b1b; }
+    .notice-body { font-size: 0.84rem; white-space: pre-wrap; color: #1f2937; }
+    .notice-meta { font-size: 0.72rem; color: var(--muted); margin-top: 5px; }
+    .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .contact-item { border: 1px solid var(--border); border-radius: 11px; padding: 11px; background: #f9fafb; }
+    .sync-bar { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .admin-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+    .tab-btn { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--text); font-family: inherit; font-size: 0.81rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f9fafb; color: #374151; font-weight: 700; white-space: nowrap; }
+    .upi-box { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 12px; padding: 13px; margin-bottom: 14px; }
+    #pubUpiQr { background: #fff; padding: 7px; border-radius: 10px; border: 1px solid #d1fae5; }
+    .month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 8px; }
+    .m-card { border-radius: 11px; padding: 9px; border: 1px solid var(--border); font-size: 0.8rem; }
+    .m-card.paid { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .m-card.pending { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .m-card.partial { background: #fffbeb; border-color: #fbbf24; color: #92400e; }
+    .m-card.exempt, .m-card.upcoming { background: #f3f4f6; border-color: #d1d5db; color: #4b5563; }
+    .fee-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; margin: 9px 0; }
+    .fee-check { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 10px; cursor: pointer; background: #fff; }
+    .fee-check input { width: auto; transform: scale(1.15); accent-color: var(--primary); }
+    .fee-check.pending-chk { border-color: #fca5a5; background: #fff5f5; }
+    .fee-check.partial-chk { border-color: #fbbf24; background: #fffbeb; }
+    .fee-check.advance-chk { border-color: #bfdbfe; background: #eff6ff; }
+    .bulk-wa-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 13px; margin-bottom: 13px; }
+    .bulk-wa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 8px; margin-top: 9px; }
+    .bulk-wa-btn { width: 100%; padding: 10px 12px; border-radius: 10px; border: none; font-family: inherit; font-size: 0.83rem; font-weight: 700; cursor: pointer; color: #fff; }
+    .bulk-wa-btn.monthly { background: #047857; } .bulk-wa-btn.due { background: #dc2626; } .bulk-wa-btn.pin { background: #1d4ed8; } .bulk-wa-btn.fund { background: #7c3aed; }
+    .sign-pad-wrap { border: 1.5px dashed #9ca3af; border-radius: 10px; background: #fff; display: inline-block; padding: 4px; touch-action: none; }
+    #signPadCanvas { display: block; cursor: crosshair; touch-action: none; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.58); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 9000; overflow-y: auto; }
+    .modal-backdrop.show { display: flex; }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+    #receiptCanvasArea { background: #fff; border: 2px solid var(--primary); border-radius: 14px; padding: 16px; color: #111827; max-width: 420px; margin: 0 auto 14px; }
+    .rc-head { text-align: center; border-bottom: 1.5px dashed #9ca3af; padding-bottom: 9px; margin-bottom: 9px; }
+    .rc-head img { width: 54px; height: 54px; object-fit: contain; margin-bottom: 4px; }
+    .rc-head h2 { font-size: 1.04rem; color: var(--primary); } .rc-head p { font-size: 0.76rem; color: #4b5563; }
+    .rc-tag { display: inline-block; background: var(--primary); color: #fff; font-size: 0.73rem; font-weight: 700; padding: 2px 12px; border-radius: 999px; margin-top: 5px; }
+    .rc-row { display: flex; justify-content: space-between; font-size: 0.81rem; padding: 3px 0; gap: 10px; }
+    .rc-row .k { color: #4b5563; } .rc-row .v { font-weight: 600; text-align: right; }
+    .rc-total { background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 9px 12px; margin: 9px 0; display: flex; justify-content: space-between; font-size: 1.02rem; font-weight: 700; color: var(--primary); }
+    .rc-auth-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #d1d5db; }
+    #rcQrBox { display: inline-block; padding: 4px; background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; }
+    #rcSignImg { max-height: 46px; max-width: 130px; object-fit: contain; display: none; margin: 0 auto 2px; }
+    .rc-sign-line { border-top: 1px solid #6b7280; padding-top: 3px; font-size: 0.71rem; font-weight: 600; color: #374151; }
+    .q-progress-bar { width: 100%; height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .q-progress-fill { height: 100%; background: linear-gradient(90deg, #059669, #16a34a); width: 0%; transition: width 0.25s; }
+    .q-preview { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.8rem; white-space: pre-wrap; max-height: 170px; overflow-y: auto; margin: 9px 0 12px; }
+    .loader-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.75); display: none; align-items: center; justify-content: center; z-index: 9500; flex-direction: column; gap: 10px; font-weight: 600; color: var(--primary); }
+    .loader-overlay.show { display: flex; }
+    .spinner { width: 34px; height: 34px; border: 4px solid #d1fae5; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 0.84rem; z-index: 9999; display: none; max-width: 92vw; text-align: center; }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    #printReportArea { display: none; }
+    @media print {
+      body > *:not(#printReportArea) { display: none !important; }
+      #printReportArea { display: block !important; padding: 10px; background: #fff; color: #000; }
+      #printReportArea table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+      #printReportArea th, #printReportArea td { border: 1px solid #999; padding: 5px 7px; }
+      #printReportArea th { background: #ecfdf5 !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loader" class="loader-overlay"><div class="spinner"></div><div id="loaderText">ലോഡ് ചെയ്യുന്നു...</div></div>
+  <div id="toast" class="toast"></div>
+  <div id="printReportArea"></div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img id="hdrLogo" class="brand-logo" alt="Logo" />
+        <div>
+          <h1 id="hdrName">പൂക്കാട്ടിരി മഹല്ല്</h1>
+          <p id="hdrSub">ഓൺലൈൻ മാസവരി & ഫണ്ട് മാനേജ്മെന്റ്</p>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <button type="button" class="icon-btn" onclick="openNoticeModal()" title="അറിയിപ്പുകൾ">🔔<span id="hdrNotifDot" class="notif-dot">0</span></button>
+        <button type="button" class="icon-btn" onclick="openContactModal()" title="ബന്ധപ്പെടാൻ">📞</button>
+        <button type="button" id="adminToggleBtn" class="icon-btn" onclick="openAdminGate()" title="അഡ്മിൻ ലോഗിൻ">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- PWA Install Banner -->
+    <div id="pwaInstallBanner" class="pwa-banner hidden">
+      <div class="pwa-banner-info">
+        <img src="./icon-192.png" alt="App Icon" onerror="this.style.display='none'" />
+        <div>
+          <h4>പൂക്കാട്ടിരി മഹല്ല് ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക</h4>
+          <p id="pwaBannerSub">ഫോണിന്റെ ഹോം സ്ക്രീനിൽ ഫുൾ സ്ക്രീൻ ആപ്പായി വേഗത്തിൽ ഉപയോഗിക്കാം.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="pwaInstallBtn" class="btn btn-primary btn-sm" onclick="triggerPwaInstall()">📲 ഇൻസ്റ്റാൾ</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="dismissPwaBanner()">✕</button>
+      </div>
+    </div>
+
+    <!-- ==================== PUBLIC & MEMBER VIEW ==================== -->
+    <section id="publicSection">
+
+      <!-- Dashboard Notice Board (Visible immediately on open & after member login) -->
+      <div id="dashboardNoticesCard" class="card hidden">
+        <div class="card-title">
+          <span>📢 മഹല്ല് അറിയിപ്പുകൾ</span>
+          <button type="button" id="enableNotifBtn" class="btn btn-outline btn-sm" onclick="requestAppNotificationPermission()">🔔 ഫോൺ നോട്ടിഫിക്കേഷൻ ഓൺ ആക്കുക</button>
+        </div>
+        <div id="dashboardNoticesList"></div>
+      </div>
+
+      <!-- Member Login Card -->
+      <div id="pubLoginCard" class="card">
+        <div class="card-title" style="display:block; text-align:center; line-height:1.45;">
+          <div>മാസവരി & ഫണ്ട് പരിശോധന</div>
+          <div style="font-size:0.9rem; font-weight:600; margin-top:2px;">🔐 മെമ്പർ ലോഗിൻ</div>
+        </div>
+        <div class="helper">മഹല്ലിൽ രജിസ്റ്റർ ചെയ്ത <b>10 അക്ക മൊബൈൽ നമ്പറും</b> (അല്ലെങ്കിൽ Member ID), നിങ്ങൾക്ക് ലഭിച്ച <b>രഹസ്യ PIN-ഉം</b> നൽകി പരിശോധിക്കുക.</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ Member ID *</label>
+            <input id="pubQuery" type="text" placeholder="മൊബൈൽ നമ്പർ / Member ID (ഉദാ: M001)..." onpaste="handleQueryOrMobilePaste(this)" onkeydown="if(event.key==='Enter'){document.getElementById('pubPin').focus();}" />
+          </div>
+          <div class="field">
+            <label>രഹസ്യ PIN *</label>
+            <div style="display:flex; gap:6px;">
+              <input id="pubPin" type="password" inputmode="numeric" maxlength="6" placeholder="രഹസ്യ PIN നൽകുക..." onkeydown="if(event.key==='Enter') runMemberCheck()" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="togglePassFieldVis('pubPin')">👁️</button>
+            </div>
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.81rem; font-weight:500; margin:2px 0 11px; cursor:pointer;">
+          <input id="pubRemember" type="checkbox" checked style="width:auto; transform:scale(1.15); accent-color:var(--primary);" />
+          <span>ഈ ഫോണിൽ ഓർമ്മിക്കുക (അടുത്ത തവണ PIN അടിക്കാതെ തുറക്കാൻ)</span>
+        </label>
+        <button type="button" class="btn btn-primary" style="width:100%; padding:11px;" onclick="runMemberCheck()">🔍 വിവരങ്ങൾ പരിശോധിക്കുക</button>
+      </div>
+
+      <!-- Member Dashboard (After Login) -->
+      <div id="pubResult" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <div>
+              <span id="pubMemName">-</span>
+              <span id="pubMemId" class="badge badge-green" style="margin-left:6px;">-</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm" onclick="printMemberStatement(STATE.lastMemberLedger)">🖨️ PDF</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportMemberStatementCSV(STATE.lastMemberLedger)">📥 CSV</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openMemberPinModal()">🔑 PIN മാറ്റുക</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="logoutMember()">🚪 ലോഗൗട്ട്</button>
+            </div>
+          </div>
+          <div class="grid-3" style="font-size:0.84rem;">
+            <div><span style="color:var(--muted)">പിതാവ് / ഭർത്താവ്:</span> <b id="pubMemRel">-</b></div>
+            <div><span style="color:var(--muted)">വീട്ടുപേര്:</span> <b id="pubMemHouse">-</b></div>
+            <div><span style="color:var(--muted)">വാർഡ് / ഏരിയ:</span> <b id="pubMemWard">-</b></div>
+            <div><span style="color:var(--muted)">മൊബൈൽ:</span> <b id="pubMemMob">-</b></div>
+            <div><span style="color:var(--muted)">മാസവരി നിരക്ക്:</span> <b id="pubMemRate">₹0</b></div>
+            <div><span style="color:var(--muted)">മുൻകുടിശ്ശിക ബാക്കി:</span> <b id="pubOldBal">₹0</b></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box red"><div class="lbl">ആകെ അടയ്ക്കാനുള്ള കുടിശ്ശിക</div><div class="val" id="pubTotalPending">₹0</div></div>
+          <div class="stat-box amber"><div class="lbl">മാസവരി കുടിശ്ശിക</div><div class="val" id="pubMonthlyPend">₹0</div></div>
+          <div class="stat-box blue"><div class="lbl">പ്രത്യേക പിരിവ് ബാക്കി</div><div class="val" id="pubFundPend">₹0</div></div>
+          <div class="stat-box"><div class="lbl">ഈ വർഷം അടച്ചത്</div><div class="val" id="pubYearPaid">₹0</div></div>
+        </div>
+
+        <div id="pubUnpaidAlert" class="helper danger hidden"></div>
+
+        <div id="pubUpiCard" class="upi-box hidden">
+          <div id="pubUpiQr"></div>
+          <div style="flex:1; min-width:200px;">
+            <div style="font-weight:700; color:var(--primary); font-size:0.95rem;">📲 GPay / UPI വഴി ഓൺലൈനായി അടയ്ക്കാം</div>
+            <div id="pubUpiDetails" style="font-size:0.82rem; color:#065f46; margin:4px 0 8px;"></div>
+            <a id="pubUpiPayBtn" href="#" class="btn btn-primary btn-sm">💳 GPay / UPI ആപ്പ് തുറക്കുക</a>
+            <div style="font-size:0.74rem; color:#374151; margin-top:6px;">പണം അടച്ച ശേഷം സ്ക്രീൻഷോട്ട് മഹല്ല് ഓഫീസ് വാട്സ്ആപ്പിലേക്ക് അയക്കുക.</div>
+          </div>
+        </div>
+
+        <!-- Monthly Grid -->
+        <div class="card">
+          <div class="card-title">
+            <span>മാസവരി വിവരങ്ങൾ</span>
+            <select id="pubYearSelect" style="width:auto; padding:5px 11px;" onchange="runMemberCheck(this.value)"></select>
+          </div>
+          <div id="pubMonthsGrid" class="month-grid"></div>
+        </div>
+
+        <!-- Special Funds Status for Member -->
+        <div id="pubFundsCard" class="card hidden">
+          <div class="card-title">🎁 പ്രത്യേക പിരിവുകൾ (Special Funds)</div>
+          <div id="pubFundsWrap" class="table-wrap"></div>
+        </div>
+
+        <!-- Receipts History -->
+        <div class="card">
+          <div class="card-title">🧾 പെയ്മെന്റ് ചരിത്രം (രസീതുകൾ)</div>
+          <div id="pubReceiptsWrap" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Public Committee Contact Directory -->
+      <div id="publicContactsCard" class="card">
+        <div class="card-title">📞 മഹല്ല് കമ്മിറ്റി — ബന്ധപ്പെടാൻ</div>
+        <div id="publicContactsContent" style="font-size:0.84rem; color:var(--muted);">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN SECTION ==================== -->
+    <section id="adminSection" class="hidden">
+      <div class="sync-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="adminIdentityBadge" class="badge badge-green">അഡ്മിൻ</span>
+          <span id="syncStatusText" style="font-size:0.78rem; color:var(--primary); font-weight:600;">സിങ്ക് ✓</span>
+        </div>
+        <div class="btn-row">
+          <a id="openSheetLink" href="#" target="_blank" class="btn btn-outline btn-sm">📊 Google Sheet</a>
+          <button type="button" class="btn btn-primary btn-sm" onclick="runFullSync()">☁️ സിങ്ക്</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="logoutAdmin()">പുറത്തുകടക്കുക</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="tab-btn active" data-tab="dash" onclick="switchAdminTab('dash', this)">📊 ഡാഷ്‌ബോർഡ്</button>
+        <button type="button" class="tab-btn" data-tab="collect" onclick="switchAdminTab('collect', this)">💵 പിരിവ് / രസീത്</button>
+        <button type="button" class="tab-btn" data-tab="funds" onclick="switchAdminTab('funds', this)">🎁 പ്രത്യേക പിരിവുകൾ</button>
+        <button type="button" class="tab-btn" data-tab="notices" onclick="switchAdminTab('notices', this)">📢 അറിയിപ്പുകൾ</button>
+        <button type="button" class="tab-btn" data-tab="remind" onclick="switchAdminTab('remind', this)">📣 ഓർമ്മപ്പെടുത്തൽ</button>
+        <button type="button" class="tab-btn" data-tab="reports" onclick="switchAdminTab('reports', this)">📑 റിപ്പോർട്ടുകൾ</button>
+        <button type="button" class="tab-btn" data-tab="members" onclick="switchAdminTab('members', this)">👥 മെമ്പർമാർ</button>
+        <button type="button" class="tab-btn" data-tab="settings" onclick="switchAdminTab('settings', this)">⚙️ സെറ്റിംഗ്സ് & അഡ്മിൻ</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <div id="tab-dash" class="admin-tab-pane">
+        <div id="weakCredBanner" class="helper danger hidden" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span><b>⚠️ സുരക്ഷാ മുന്നറിയിപ്പ്:</b> നിങ്ങൾ ഡിഫോൾട്ട് അഡ്മിൻ (<b>admin / 1234</b>) അല്ലെങ്കിൽ ദുർബലമായ പാസ്‌വേഡ് ആണ് ഉപയോഗിക്കുന്നത്. ഉടൻ തന്നെ സെറ്റിംഗ്സിൽ ശക്തമായ പാസ്‌വേഡും സെക്രട്ടറി/പ്രസിഡന്റ്/ട്രഷറർ അക്കൗണ്ടുകളും ചേർക്കുക.</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="activateAdminTabByKey('settings')">🔐 അഡ്മിൻ സുരക്ഷ</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box"><div class="lbl">ഇന്നത്തെ പിരിവ്</div><div class="val" id="stToday">₹0</div></div>
+          <div class="stat-box"><div class="lbl">ഈ മാസത്തെ പിരിവ്</div><div class="val" id="stMonth">₹0</div></div>
+          <div class="stat-box red"><div class="lbl">ആകെ കുടിശ്ശിക</div><div class="val" id="stPending">₹0</div></div>
+          <div class="stat-box blue"><div class="lbl">പ്രത്യേക പിരിവ് ആകെ</div><div class="val" id="stFunds">₹0</div></div>
+          <div class="stat-box"><div class="lbl">സജീവ മെമ്പർമാർ</div><div class="val" id="stMembers">0</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>കുടിശ്ശികയുള്ളവരുടെ പട്ടിക</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-wa btn-sm" onclick="startBulkQueue('pending', 'pendWardFilter')">⚡ കുടിശ്ശിക WA</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="printPendingList()">🖨️ PDF</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportPendingCSV()">📥 CSV</button>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <select id="pendWardFilter" onchange="renderPendingTable()"><option value="">എല്ലാ വാർഡുകളും</option></select>
+            <select id="pendSortBy" onchange="renderPendingTable()">
+              <option value="pending_desc">ക്രമം: കുടിശ്ശിക കൂടുതൽ മുതൽ</option>
+              <option value="house_asc">ക്രമം: വീട്ടുപേര് (A–Z)</option>
+              <option value="name_asc">ക്രമം: പേര് (A–Z)</option>
+              <option value="ward_house">ക്രമം: വാർഡ് → വീട്ടുപേര്</option>
+              <option value="id_asc">ക്രമം: മെമ്പർ ID</option>
+            </select>
+            <input id="pendSearch" type="text" placeholder="പേര്, പിതാവ്, വീട്ടുപേര്, മൊബൈൽ..." oninput="debouncedRenderPending()" />
+          </div>
+          <div id="pendingTableWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🧾 സമീപകാല രസീതുകൾ</div>
+          <div class="field"><input id="recSearch" type="text" placeholder="രസീത് നമ്പർ, മെമ്പർ പേര്, വീട്ടുപേര്, ID..." oninput="debouncedRenderRecentRec()" /></div>
+          <div id="recentRecWrap" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: COLLECTION -->
+      <div id="tab-collect" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>💵 മാസവരി & പ്രത്യേക പിരിവ് സ്വീകരിക്കുക</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openGuestDonationMode()">🎁 പൊതു സംഭാവന (മെമ്പർ അല്ലാത്തവർ)</button>
+          </div>
+          <div class="field">
+            <label>മെമ്പറെ തിരയുക (പേര്, പിതാവിന്റെ പേര്, വീട്ടുപേര്, വാർഡ്, മൊബൈൽ, ID)</label>
+            <input id="colSearch" type="text" placeholder="തിരയുക..." oninput="debouncedFilterCollect()" onkeydown="if(event.key==='Enter') selectTopCollectMatch()" />
+            <div id="colSearchResults" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div id="collectWorkArea" class="card hidden">
+          <div class="card-title">
+            <span id="colMName">-</span>
+            <span id="colMId" class="badge badge-green">-</span>
+          </div>
+          <div id="colMInfo" style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;"></div>
+
+          <div id="colGuestNameBox" class="field hidden" style="background:var(--info-soft); padding:10px; border-radius:10px;">
+            <label>സംഭാവന നൽകുന്ന വ്യക്തിയുടെ പേര് / വിവരണം *</label>
+            <input id="colGuestName" type="text" placeholder="ഉദാ: അബ്ദുൽ അസീസ് (പുറത്തുനിന്നുള്ള സംഭാവന)" />
+          </div>
+
+          <div id="colMonthlyBlock">
+            <div style="font-weight:700; font-size:0.86rem; color:var(--danger);">മാസവരി കുടിശ്ശിക:</div>
+            <div id="colPendingMonths" class="fee-check-grid"></div>
+            <details style="margin:8px 0;">
+              <summary style="cursor:pointer; font-size:0.83rem; font-weight:600; color:var(--accent);">+ അഡ്വാൻസ് മാസങ്ങൾ (12 മാസം വരെ മുൻകൂർ അടയ്ക്കാൻ)</summary>
+              <div class="btn-row" style="margin-top:7px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="selectAdvanceMonths(6)">6 മാസം</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="selectAdvanceMonths(12)">12 മാസം</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="selectAdvanceMonths(0)">മാറ്റുക</button>
+              </div>
+              <div id="colUpcomingMonths" class="fee-check-grid"></div>
+            </details>
+            <div id="colOldBalBox" class="field hidden" style="background:var(--warn-soft); padding:10px; border-radius:10px;">
+              <label>മുൻകുടിശ്ശികയിൽ നിന്ന് അടയ്ക്കുന്ന തുക (ബാക്കി: ₹<span id="colOldBalRem">0</span>)</label>
+              <input id="colOldBalPay" type="number" min="0" value="0" oninput="recalcCollectTotal()" />
+            </div>
+          </div>
+
+          <!-- Special Funds Selection -->
+          <div id="colFundsBlock" style="margin-top:11px;">
+            <div style="font-weight:700; font-size:0.86rem; color:#6d28d9; margin-bottom:6px;">🎁 പ്രത്യേക പിരിവുകൾ (Special Funds):</div>
+            <div id="colFundsList"></div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+          <div class="grid-2">
+            <div class="field"><label>രസീത് നമ്പർ</label><input id="colReceiptNo" type="text" /></div>
+            <div class="field"><label>തീയതി</label><input id="colDate" type="date" /></div>
+            <div class="field">
+              <label>പണമടച്ച രീതി</label>
+              <select id="colMode"><option value="Cash">Cash (നേരിട്ട്)</option><option value="GPay / UPI">GPay / UPI</option><option value="Bank Transfer">Bank Transfer</option></select>
+            </div>
+            <div class="field"><label>കൈപ്പറ്റിയ ആൾ</label><input id="colCollector" type="text" /></div>
+          </div>
+          <div class="field"><label>കുറിപ്പ് (ഐച്ഛികം)</label><input id="colNote" type="text" placeholder="പ്രത്യേക കുറിപ്പുണ്ടെങ്കിൽ..." /></div>
+          <div class="rc-total"><span>ആകെ അടയ്ക്കുന്ന തുക</span><span id="colGrandTotal">₹0</span></div>
+          <button type="button" class="btn btn-primary" style="width:100%; padding:12px;" onclick="submitCollection()">✅ സേവ് ചെയ്ത് രസീത് തയ്യാറാക്കുക</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: SPECIAL FUNDS -->
+      <div id="tab-funds" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>🎁 പ്രത്യേക പിരിവുകൾ (Special Funds & Donations)</span>
+            <button type="button" id="addFundBtn" class="btn btn-primary btn-sm" onclick="openFundModal(null)">+ പുതിയ പ്രത്യേക പിരിവ്</button>
+          </div>
+          <div class="helper">പള്ളി നിർമ്മാണ ഫണ്ട്, റമളാൻ പിരിവ്, നിക്കാഹ് ഫീസ്, സംഭാവന തുടങ്ങിയവ ഇവിടെ ചേർക്കാം. <b>ഓർമ്മപ്പെടുത്തൽ ON</b> ആക്കിയാൽ ആ ഫണ്ടിന് മാത്രമായി വാട്സ്ആപ്പ് ഓർമ്മപ്പെടുത്തൽ അയക്കാം.</div>
+          <div id="fundsListWrap" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ANNOUNCEMENTS -->
+      <div id="tab-notices" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>📢 മഹല്ല് അറിയിപ്പുകളും നോട്ടിഫിക്കേഷനുകളും</span>
+            <button type="button" id="addNoticeBtn" class="btn btn-primary btn-sm" onclick="openEditNoticeModal(null)">+ പുതിയ അറിയിപ്പ്</button>
+          </div>
+          <div class="helper">ഇവിടെ ചേർക്കുന്ന അറിയിപ്പുകൾ ആപ്പ് തുറക്കുമ്പോൾ മെമ്പർമാരുടെ ഡാഷ്‌ബോർഡിൽ തെളിയുകയും, നോട്ടിഫിക്കേഷൻ ഓൺ ആക്കിയ ഫോണുകളിൽ ആപ്പ് നോട്ടിഫിക്കേഷനായി കാണിക്കുകയും ചെയ്യും.</div>
+          <div id="adminNoticesList"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: REMINDERS -->
+      <div id="tab-remind" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">📢 പൊതു ഓർമ്മപ്പെടുത്തൽ (വാട്സ്ആപ്പ് ഗ്രൂപ്പിലേക്ക്)</div>
+          <div class="field"><textarea id="groupRemMsg" rows="5"></textarea></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveTemplatesCloud()">💾 സേവ്</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyGroupRem()">📋 കോപ്പി</button>
+            <button type="button" class="btn btn-wa btn-sm" onclick="shareGroupRemWA()">💬 വാട്സ്ആപ്പ് ഷെയർ</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>⚡ ഒറ്റ ക്ലിക്ക് വാട്സ്ആപ്പ് ക്യൂ & വ്യക്തിഗത ഓർമ്മപ്പെടുത്തൽ</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearSentTicks()">🔄 അയച്ചു ടിക്ക് മായ്ക്കുക</button>
+          </div>
+          <div class="bulk-wa-box">
+            <div style="font-weight:700; font-size:0.88rem; color:var(--primary);">അവരവരുടെ പേരും കൃത്യമായ തുകയും ചേർത്ത് അയക്കുക:</div>
+            <div id="bulkWaBtnGrid" class="bulk-wa-grid"></div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="field"><label>വിഭാഗം</label><select id="remAudience" onchange="renderReminderList()"></select></div>
+            <div class="field"><label>വാർഡ്</label><select id="remWardFilter" onchange="renderReminderList()"><option value="">എല്ലാ വാർഡുകളും</option></select></div>
+            <div class="field"><label>തിരയുക</label><input id="remSearch" type="text" placeholder="പേര്, വീട്ടുപേര്, മൊബൈൽ..." oninput="debouncedRenderRem()" /></div>
+          </div>
+          <div id="remListWrap" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: REPORTS -->
+      <div id="tab-reports" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>📊 കളക്ഷൻ റിപ്പോർട്ട് (മാസവരി & പ്രത്യേക പിരിവുകൾ)</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm" onclick="printCollectionReport()">🖨️ PDF</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="exportCollectionCSV()">📥 CSV</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>കാലയളവ്</label><select id="repPeriod" onchange="onRepPeriodChange()"><option value="month">പ്രതിമാസം</option><option value="year">വാർഷികം</option><option value="custom">തീയതികൾ</option><option value="all">എല്ലാം</option></select></div>
+            <div class="field" id="repMonthBox"><label>മാസം</label><input id="repMonth" type="month" onchange="renderCollectionReport()" /></div>
+            <div class="field hidden" id="repYearBox"><label>വർഷം</label><input id="repYear" type="number" min="2020" max="2040" onchange="renderCollectionReport()" /></div>
+            <div class="field hidden" id="repFromBox"><label>മുതൽ</label><input id="repFrom" type="date" onchange="renderCollectionReport()" /></div>
+            <div class="field hidden" id="repToBox"><label>വരെ</label><input id="repTo" type="date" onchange="renderCollectionReport()" /></div>
+            <div class="field"><label>ഇനം / പ്രത്യേക പിരിവ്</label><select id="repCategory" onchange="renderCollectionReport()"></select></div>
+            <div class="field"><label>വാർഡ്</label><select id="repWard" onchange="renderCollectionReport()"><option value="">എല്ലാ വാർഡുകളും</option></select></div>
+            <div class="field"><label>രീതി</label><select id="repMode" onchange="renderCollectionReport()"><option value="">എല്ലാം</option><option value="Cash">Cash</option><option value="GPay / UPI">GPay / UPI</option><option value="Bank Transfer">Bank Transfer</option></select></div>
+          </div>
+          <div class="stats-grid" style="margin-top:8px;">
+            <div class="stat-box"><div class="lbl">ആകെ പിരിവ്</div><div class="val" id="repSumTotal">₹0</div></div>
+            <div class="stat-box"><div class="lbl">Cash / UPI / Bank</div><div class="val" style="font-size:0.88rem;" id="repSumModes">-</div></div>
+            <div class="stat-box"><div class="lbl">ആകെ രസീതുകൾ</div><div class="val" id="repRecCount">0</div></div>
+          </div>
+          <div id="repTableWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🎁 പ്രത്യേക പിരിവ് സംഗ്രഹ റിപ്പോർട്ട് (Fund-wise Summary)</div>
+          <div id="fundSummaryReportWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">👤 മെമ്പറുടെ പ്രത്യേക സ്റ്റേറ്റ്‌മെന്റ്</div>
+          <div class="field"><input id="repMemSearch" type="text" placeholder="മെമ്പർ പേര്, പിതാവ്, വീട്ടുപേര്, മൊബൈൽ, ID..." oninput="debouncedFilterRepMem()" /><div id="repMemResults" style="margin-top:6px;"></div></div>
+          <div id="repMemBox" class="hidden" style="border:1px solid var(--border); border-radius:12px; padding:13px; background:#fafafa;">
+            <div class="card-title">
+              <span id="rmName">-</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="printMemberStatement(STATE.selectedReportLedger)">🖨️ PDF</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="exportMemberStatementCSV(STATE.selectedReportLedger)">📥 CSV</button>
+              </div>
+            </div>
+            <div id="rmSummary" style="font-size:0.83rem; margin-bottom:10px;"></div>
+            <div id="rmTableWrap" class="table-wrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🗄️ ആർക്കൈവ് ചെയ്ത പഴയ രസീതുകൾ</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <select id="archYearViewSel" style="width:auto; min-width:170px;"></select>
+            <button type="button" class="btn btn-primary btn-sm" onclick="loadArchivedYear()">🔍 കാണുക</button>
+          </div>
+          <div id="archTableWrap" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 7: MEMBERS DIRECTORY WITH SORTING & EXPORT -->
+      <div id="tab-members" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>👥 മഹല്ല് മെമ്പർമാർ</span>
+            <div class="btn-row">
+              <button type="button" id="addMemberBtn" class="btn btn-primary btn-sm" onclick="openMemberModal(null)">+ പുതിയ മെമ്പർ</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="printSortedMembers()">🖨️ ലിസ്റ്റ് PDF</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportSortedMembersCSV()">📥 ലിസ്റ്റ് CSV</button>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <select id="memStatusFilter" onchange="renderMembersList()">
+              <option value="active">സജീവ മെമ്പർമാർ (Active)</option>
+              <option value="no_mobile">📵 മൊബൈൽ നമ്പർ ഇല്ലാത്തവർ</option>
+              <option value="exempt">ഒഴിവുള്ളവർ (Exempt)</option>
+              <option value="archived">📦 Archive ചെയ്തവർ</option>
+              <option value="all">എല്ലാവരും</option>
+            </select>
+            <select id="memWardFilter" onchange="renderMembersList()"><option value="">എല്ലാ വാർഡുകളും</option></select>
+            <select id="memSortBy" onchange="renderMembersList()">
+              <option value="house_asc">Sort: വീട്ടുപേര് (A–Z)</option>
+              <option value="ward_house">Sort: വാർഡ് → വീട്ടുപേര്</option>
+              <option value="name_asc">Sort: മെമ്പറുടെ പേര് (A–Z)</option>
+              <option value="id_asc">Sort: മെമ്പർ ID</option>
+              <option value="pending_desc">Sort: കുടിശ്ശിക കൂടുതൽ മുതൽ</option>
+              <option value="fee_desc">Sort: മാസവരി കൂടുതൽ മുതൽ</option>
+            </select>
+          </div>
+          <div class="field"><input id="memSearch" type="text" placeholder="പേര്, പിതാവ്/ഭർത്താവ്, വീട്ടുപേര്, വാർഡ്, മൊബൈൽ, ID തിരയുക..." oninput="debouncedRenderMembers()" /></div>
+          <div id="membersCountLine" style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;"></div>
+          <div id="membersListWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 8: SETTINGS, FEE MODE, MULTI-ADMIN, CONTACTS, ARCHIVE & LOGS -->
+      <div id="tab-settings" class="admin-tab-pane hidden">
+
+        <!-- 1. Multi-Admin Role Management -->
+        <div id="adminsManageCard" class="card">
+          <div class="card-title">
+            <span>🛡️ മഹല്ല് കമ്മിറ്റി അഡ്മിൻമാർ (പ്രസിഡന്റ് / സെക്രട്ടറി / ട്രഷറർ / കളക്ടർ)</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openAdminAccountModal(null)">+ പുതിയ അഡ്മിൻ</button>
+          </div>
+          <div class="helper">പ്രസിഡന്റ്, സെക്രട്ടറി, ട്രഷറർ, വാർഡ് കളക്ടർ എന്നിവർക്ക് വെവ്വേറെ യൂസർനെയിമും ശക്തമായ പാസ്‌വേഡും നൽകാം. ഓരോ രസീതിലും ആരാണ് പണം വാങ്ങിയതെന്ന് തനിയെ രേഖപ്പെടുത്തും.</div>
+          <div id="adminsListWrap" class="table-wrap"></div>
+        </div>
+
+        <!-- 2. Fee Mode (Individual vs Uniform Flat Rate) -->
+        <div class="card">
+          <div class="card-title">💰 മാസവരി നിരക്ക് സംവിധാനം (വ്യക്തിഗതം / എല്ലാവർക്കും ഒരേ തുക)</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>മാസവരി കണക്കാക്കുന്ന രീതി</label>
+              <select id="setFeeMode" onchange="onFeeModeChange()">
+                <option value="INDIVIDUAL">ഓരോ മെമ്പർക്കും വെവ്വേറെ മാസവരി (Individual)</option>
+                <option value="UNIFORM">എല്ലാവർക്കും ഒരേ തുക (Uniform Flat Rate)</option>
+              </select>
+            </div>
+            <div class="field" id="uniformFeeBox">
+              <label>എല്ലാവർക്കും ബാധകമായ മാസവരി തുക (₹)</label>
+              <input id="setUniformFee" type="number" min="0" value="100" />
+            </div>
+          </div>
+          <div style="background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:11px; margin-top:6px;">
+            <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:6px;">⚡ എല്ലാവരുടെയും വ്യക്തിഗത മാസവരി ഒരുമിച്ച് മാറ്റാൻ (Bulk Update):</div>
+            <div class="grid-3">
+              <input id="bulkFeeAmount" type="number" min="0" placeholder="പുതിയ മാസവരി (₹)..." />
+              <select id="bulkFeeWard"><option value="">എല്ലാ വാർഡുകളിലെയും സജീവ മെമ്പർമാർ</option></select>
+              <button type="button" class="btn btn-outline btn-sm" onclick="runBulkUpdateFee()">എല്ലാവർക്കും അപ്‌ഡേറ്റ്</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Mahallu Contacts Directory -->
+        <div class="card">
+          <div class="card-title">
+            <span>📞 മഹല്ല് കമ്മിറ്റി ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ (പബ്ലിക്കിന് കാണുന്നത്)</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addContactRowUI()">+ ഭാരവാഹിയെ ചേർക്കുക</button>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>ഓഫീസ് ഫോൺ</label><input id="setOffPhone" type="text" placeholder="ഉദാ: 9846xxxxxx" /></div>
+            <div class="field"><label>ഓഫീസ് വാട്സ്ആപ്പ്</label><input id="setOffWa" type="text" placeholder="ഉദാ: 9846xxxxxx" /></div>
+            <div class="field"><label>ഇമെയിൽ (ഐച്ഛികം)</label><input id="setOffEmail" type="email" /></div>
+            <div class="field"><label>ഓഫീസ് സമയം</label><input id="setOffHours" type="text" placeholder="രാവിലെ 9:00 – വൈകിട്ട് 5:00" /></div>
+            <div class="field"><label>ഓഫീസ് വിലാസം</label><input id="setOffAddr" type="text" /></div>
+            <div class="field"><label>Google Maps ലിങ്ക് (ഐച്ഛികം)</label><input id="setMapsUrl" type="url" /></div>
+          </div>
+          <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin:8px 0 6px;">പ്രധാന ഭാരവാഹികൾ (പ്രസിഡന്റ്, സെക്രട്ടറി, ട്രഷറർ, ഖത്തീബ്...):</div>
+          <div id="contactsEditorWrap"></div>
+        </div>
+
+        <!-- 4. General Mahallu Info, Wards, UPI, Logo & Signature -->
+        <div class="card">
+          <div class="card-title">🕌 മഹല്ല് വിവരങ്ങൾ, വാർഡുകൾ, UPI, ലോഗോ & ഒപ്പ്</div>
+          <div class="grid-2">
+            <div class="field"><label>മഹല്ലിന്റെ പേര്</label><input id="setMahalluName" type="text" /></div>
+            <div class="field"><label>സ്ഥലം</label><input id="setPlace" type="text" /></div>
+            <div class="field"><label>രജിസ്റ്റർ / വഖഫ് നമ്പർ</label><input id="setRegNo" type="text" /></div>
+            <div class="field"><label>ഹെഡർ ടൈറ്റിൽ</label><input id="setHdrTitle" type="text" /></div>
+            <div class="field"><label>ഹെഡർ സബ്‌ടൈറ്റിൽ</label><input id="setHdrSub" type="text" /></div>
+            <div class="field"><label>പേജ് ഫൂട്ടർ</label><input id="setPageFooter" type="text" /></div>
+            <div class="field"><label>അവസാന രസീത് നമ്പർ</label><input id="setLastRec" type="text" /></div>
+            <div class="field"><label>രസീത് അടിക്കുറിപ്പ്</label><input id="setRecFooter" type="text" /></div>
+            <div class="field"><label>വെബ്സൈറ്റ് ലിങ്ക് (GitHub URL)</label><input id="setSiteUrl" type="url" /></div>
+            <div class="field"><label>UPI ID (GPay / PhonePe)</label><input id="setUpiId" type="text" placeholder="mahallu@oksbi" /></div>
+          </div>
+          <div class="field"><label>വാർഡുകൾ / ഏരിയകൾ (കോമ ഇട്ട് നൽകുക)</label><input id="setWards" type="text" placeholder="വാർഡ് 1, വാർഡ് 2, വാർഡ് 3, വാർഡ് 4" /></div>
+          <div class="grid-2">
+            <div class="field">
+              <label>ഡിജിറ്റൽ രസീതിലെ QR കോഡ്</label>
+              <select id="setQrMode"><option value="verify">രസീത് വെരിഫിക്കേഷൻ QR</option><option value="upi">UPI പെയ്മെന്റ് QR</option><option value="none">QR വേണ്ട</option></select>
+            </div>
+            <div class="field">
+              <label>പബ്ലിക് ചെക്കിൽ രസീത് ഡൗൺലോഡ്</label>
+              <select id="setPubRecAllow"><option value="ON">ON (അനുവദിച്ചു)</option><option value="OFF">OFF (അഡ്മിന് മാത്രം)</option></select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="field">
+              <label>മഹല്ല് ലോഗോ</label>
+              <input type="file" accept="image/*" onchange="handleImgUpload(this, 'logo')" />
+              <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
+                <img id="setLogoPrev" style="width:48px; height:48px; object-fit:contain; border:1px solid var(--border); border-radius:8px; display:none;" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="clearLogo()">നീക്കം</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>ഒപ്പിന് താഴെയുള്ള പദവി</label>
+              <input id="setSignLabel" type="text" placeholder="സെക്രട്ടറി / ട്രഷറർ" />
+              <label style="margin-top:6px;">ഒപ്പിന്റെ ഫോട്ടോ</label>
+              <input type="file" accept="image/*" onchange="handleImgUpload(this, 'sign')" />
+            </div>
+          </div>
+
+          <div style="background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:12px;">
+            <div style="font-size:0.8rem; font-weight:700; margin-bottom:5px;">✍️ വിരൽ / മൗസ് ഉപയോഗിച്ച് ഡിജിറ്റൽ ഒപ്പ് വരയ്ക്കുക:</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <div class="sign-pad-wrap"><canvas id="signPadCanvas" width="230" height="80"></canvas></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="applySignPad()">✅ ഒപ്പ് ഉപയോഗിക്കുക</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="clearSignPad()">🧹 മായ്ക്കുക</button>
+                <img id="setSignPrev" style="max-height:44px; max-width:120px; border:1px solid var(--border); border-radius:6px; display:none;" />
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" style="width:100%; padding:11px;" onclick="saveAllSettings()">💾 എല്ലാ സെറ്റിംഗ്സും & ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും സേവ് ചെയ്യുക</button>
+        </div>
+
+        <!-- 5. Utilities, Pins, Backup, Archive & Activity Log -->
+        <div class="card">
+          <div class="card-title">🛠️ സുരക്ഷ, ബാക്കപ്പ് & വാർഷിക ആർക്കൈവ്</div>
+          <div class="btn-row" style="margin-bottom:12px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="generateAllMissingPins()">🔑 ഇല്ലാത്ത മെമ്പർമാർക്ക് PIN സൃഷ്ടിക്കുക</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadBackupJSON()">💾 ഫുൾ ബാക്കപ്പ് (JSON)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="autoSyncBtn" onclick="toggleSheetAutoSync()">⚡ ഷീറ്റ് ഓട്ടോ സിങ്ക്</button>
+          </div>
+          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:11px; margin-bottom:12px;">
+            <div style="font-weight:700; font-size:0.85rem; color:#92400e; margin-bottom:6px;">🗄️ വാർഷിക ഡാറ്റ ആർക്കൈവ്</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="archYearSel" style="width:auto; min-width:170px;"></select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="runArchivePreview()">🔍 പ്രിവ്യൂ & ആർക്കൈവ്</button>
+            </div>
+            <div id="archLogText" style="font-size:0.75rem; color:#065f46; margin-top:6px;"></div>
+          </div>
+          <details>
+            <summary style="cursor:pointer; font-size:0.84rem; font-weight:700; color:var(--primary);">📋 സമീപകാല അഡ്മിൻ പ്രവർത്തന രേഖ (Activity Log)</summary>
+            <div id="activityLogWrap" class="table-wrap" style="margin-top:8px;"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="pageFooter" class="site-footer">© പൂക്കാട്ടിരി മഹല്ല് കമ്മിറ്റി</footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="modal-backdrop">
+    <div class="modal" style="max-width:390px;">
+      <div class="card-title">🔐 മഹല്ല് അഡ്മിൻ ലോഗിൻ</div>
+      <div class="helper">നിങ്ങളുടെ അഡ്മിൻ <b>യൂസർനെയിമും പാസ്‌വേഡും</b> നൽകി ലോഗിൻ ചെയ്യുക.</div>
+      <div class="field"><label>യൂസർനെയിം *</label><input id="admUserIn" type="text" autocomplete="username" placeholder="അഡ്മിൻ യൂസർനെയിം..." onkeydown="if(event.key==='Enter') document.getElementById('admPassIn').focus()" /></div>
+      <div class="field">
+        <label>പാസ്‌വേഡ് *</label>
+        <div style="display:flex; gap:6px;">
+          <input id="admPassIn" type="password" autocomplete="current-password" placeholder="പാസ്‌വേഡ്..." onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="togglePassFieldVis('admPassIn')">👁️</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('adminLoginModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitAdminLogin()">🔓 ലോഗിൻ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notices Modal (Bell Icon) -->
+  <div id="noticeViewModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span>📢 മഹല്ല് അറിയിപ്പുകൾ</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('noticeViewModal')">✕</button></div>
+      <div style="margin-bottom:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="requestAppNotificationPermission()">🔔 ഫോൺ നോട്ടിഫിക്കേഷൻ ഓൺ ആക്കുക</button></div>
+      <div id="modalNoticesList"></div>
+    </div>
+  </div>
+
+  <!-- Contacts Modal (Phone Icon) -->
+  <div id="contactViewModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span>📞 മഹല്ല് കമ്മിറ്റി — ബന്ധപ്പെടാൻ</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('contactViewModal')">✕</button></div>
+      <div id="modalContactsBody"></div>
+    </div>
+  </div>
+
+  <!-- Member PIN Change Modal -->
+  <div id="memberPinModal" class="modal-backdrop">
+    <div class="modal" style="max-width:390px;">
+      <div class="card-title"><span>🔑 രഹസ്യ PIN മാറ്റുക</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('memberPinModal')">✕</button></div>
+      <div class="helper">4 മുതൽ 6 വരെ അക്കങ്ങളുള്ള സുരക്ഷിത PIN നൽകുക (1234, 0000, മൊബൈൽ നമ്പർ എന്നിവ ഒഴിവാക്കുക).</div>
+      <div class="field"><label>നിലവിലെ PIN *</label><input id="mpcOld" type="password" inputmode="numeric" maxlength="6" /></div>
+      <div class="field"><label>പുതിയ PIN *</label><input id="mpcNew" type="password" inputmode="numeric" maxlength="6" /></div>
+      <div class="field"><label>പുതിയ PIN വീണ്ടും *</label><input id="mpcCfm" type="password" inputmode="numeric" maxlength="6" onkeydown="if(event.key==='Enter') submitMemberPinChange()" /></div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('memberPinModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitMemberPinChange()">💾 മാറ്റുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Add/Edit Modal -->
+  <div id="memberModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span id="mmTitle">പുതിയ മെമ്പർ</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('memberModal')">✕</button></div>
+      <input type="hidden" id="mmIsNew" /><input type="hidden" id="mmOldId" />
+      <div class="grid-2">
+        <div class="field"><label>മെമ്പറുടെ പേര് *</label><input id="mmName" type="text" /></div>
+        <div class="field"><label>പിതാവിന്റെ / ഭർത്താവിന്റെ / തിരിച്ചറിയൽ പേര്</label><input id="mmRel" type="text" placeholder="ഉദാ: S/o അഹമ്മദ് കുട്ടി" /></div>
+        <div class="field"><label>വീട്ടുപേര് (House Name)</label><input id="mmHouse" type="text" placeholder="ഉദാ: കുന്നത്ത് ഹൗസ്" /></div>
+        <div class="field"><label>വാർഡ് / ഏരിയ</label><input id="mmWard" type="text" list="wardDataList" placeholder="ഉദാ: വാർഡ് 1" /><datalist id="wardDataList"></datalist></div>
+        <div class="field"><label>മൊബൈൽ നമ്പർ (10 അക്കം)</label><input id="mmMob" type="tel" maxlength="20" onpaste="handleQueryOrMobilePaste(this)" /></div>
+        <div class="field"><label>മെമ്പർ ID (ഒഴിച്ചിട്ടാൽ തനിയെ M001...)</label><input id="mmId" type="text" placeholder="ഉദാ: M001" /></div>
+        <div class="field"><label>മാസവരി തുക (₹)</label><input id="mmFee" type="number" min="0" value="100" /></div>
+        <div class="field"><label>മുൻകുടിശ്ശിക (₹)</label><input id="mmOldBal" type="number" min="0" value="0" /></div>
+        <div class="field"><label>മാസവരി തുടങ്ങേണ്ട മാസം</label><input id="mmJoinM" type="month" /></div>
+        <div class="field">
+          <label>സ്റ്റാറ്റസ്</label>
+          <select id="mmStatus"><option value="Active">Active (സജീവം)</option><option value="Exempt">Exempt (ഫീസ് ഒഴിവ്)</option><option value="Archived">Archived</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>രഹസ്യ PIN (4–6 അക്കം — ഒഴിച്ചിട്ടാൽ തനിയെ സൃഷ്ടിക്കും)</label>
+        <div style="display:flex; gap:6px;">
+          <input id="mmPin" type="text" inputmode="numeric" maxlength="6" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="fillRandomMemberPin()">🎲 പുതിയ PIN</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('memberModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitMemberForm()">💾 സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Special Fund Modal -->
+  <div id="fundModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span id="fmTitle">പുതിയ പ്രത്യേക പിരിവ്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('fundModal')">✕</button></div>
+      <input type="hidden" id="fmIsNew" /><input type="hidden" id="fmId" />
+      <div class="field"><label>പിരിവിന്റെ പേര് *</label><input id="fmName" type="text" placeholder="ഉദാ: പള്ളി നിർമ്മാണ ഫണ്ട് 2026" /></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>പിരിവ് രീതി *</label>
+          <select id="fmType" onchange="onFundTypeChange()">
+            <option value="FIXED_ALL">എല്ലാവർക്കും നിശ്ചിത തുക (കുടിശ്ശിക കണക്കാക്കും)</option>
+            <option value="VOLUNTARY">ഇഷ്ടമുള്ള തുക / സംഭാവന (Voluntary)</option>
+          </select>
+        </div>
+        <div class="field" id="fmAmtBox"><label>നിശ്ചിത തുക (₹)</label><input id="fmAmount" type="number" min="0" value="500" /></div>
+        <div class="field"><label>അവസാന തീയതി (ഐച്ഛികം)</label><input id="fmDue" type="date" /></div>
+        <div class="field">
+          <label>സ്റ്റാറ്റസ്</label>
+          <select id="fmStatus"><option value="Active">Active (സജീവം)</option><option value="Closed">Closed (അവസാനിപ്പിച്ചു)</option></select>
+        </div>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px; margin-bottom:10px; cursor:pointer; font-size:0.82rem; color:#065f46;">
+        <input id="fmRemind" type="checkbox" style="width:auto; transform:scale(1.2); accent-color:var(--primary);" />
+        <span><b>📣 ഓർമ്മപ്പെടുത്തൽ വേണം (Remind ON):</b> ഈ പിരിവിനായി വാട്സ്ആപ്പ് ഓർമ്മപ്പെടുത്തൽ സൗകര്യം നൽകുക</span>
+      </label>
+      <div class="field"><label>വിവരണം / കുറിപ്പ്</label><textarea id="fmDesc" rows="2"></textarea></div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('fundModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitFundForm()">💾 സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Announcement Editor Modal -->
+  <div id="noticeEditModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span id="nmTitle">പുതിയ മഹല്ല് അറിയിപ്പ്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('noticeEditModal')">✕</button></div>
+      <input type="hidden" id="nmIsNew" /><input type="hidden" id="nmId" />
+      <div class="field"><label>അറിയിപ്പിന്റെ തലക്കെട്ട് *</label><input id="nmHead" type="text" placeholder="ഉദാ: വാർഷിക പൊതുയോഗം അറിയിപ്പ്" /></div>
+      <div class="field"><label>വിശദാംശങ്ങൾ *</label><textarea id="nmBody" rows="4" placeholder="അറിയിപ്പിന്റെ പൂർണ്ണ വിവരം..."></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label>ആർക്കാണ് കാണേണ്ടത്?</label><select id="nmTarget"></select></div>
+        <div class="field">
+          <label>പ്രാധാന്യം</label>
+          <select id="nmPrio"><option value="NORMAL">സാധാരണ അറിയിപ്പ്</option><option value="URGENT">🚨 അടിയന്തര / പ്രധാന അറിയിപ്പ്</option></select>
+        </div>
+        <div class="field"><label>കാണിക്കേണ്ട അവസാന തീയതി (ഐച്ഛികം)</label><input id="nmExp" type="date" /></div>
+        <div class="field">
+          <label>സ്റ്റാറ്റസ്</label>
+          <select id="nmStatus"><option value="Active">Active (പ്രസിദ്ധീകരിക്കുക)</option><option value="Hidden">Hidden (മറയ്ക്കുക)</option></select>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('noticeEditModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitNoticeForm()">📢 പ്രസിദ്ധീകരിക്കുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Account Modal -->
+  <div id="adminAccountModal" class="modal-backdrop">
+    <div class="modal" style="max-width:450px;">
+      <div class="card-title"><span id="amTitle">പുതിയ അഡ്മിൻ</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('adminAccountModal')">✕</button></div>
+      <input type="hidden" id="amIsNew" /><input type="hidden" id="amId" />
+      <div class="grid-2">
+        <div class="field"><label>പേര് *</label><input id="amName" type="text" placeholder="ഉദാ: അബ്ദുള്ള ഹാജി" /></div>
+        <div class="field">
+          <label>പദവി (Role) *</label>
+          <select id="amRole">
+            <option value="President">President (പ്രസിഡന്റ് — പൂർണ്ണ അനുമതി)</option>
+            <option value="Secretary">Secretary (സെക്രട്ടറി — പൂർണ്ണ അനുമതി)</option>
+            <option value="Treasurer">Treasurer (ട്രഷറർ — ഫീസ്, ഫണ്ട്, റിപ്പോർട്ട്)</option>
+            <option value="Collector">Collector (കളക്ടർ — പിരിവും രസീതും മാത്രം)</option>
+            <option value="Super Admin">Super Admin (പൂർണ്ണ അനുമതി)</option>
+          </select>
+        </div>
+        <div class="field"><label>യൂസർനെയിം *</label><input id="amUser" type="text" placeholder="ഉദാ: secretary_mh" /></div>
+        <div class="field"><label>മൊബൈൽ (ഐച്ഛികം)</label><input id="amMob" type="tel" maxlength="15" /></div>
+      </div>
+      <div class="field">
+        <label>പാസ്‌വേഡ് (കുറഞ്ഞത് 8 അക്ഷരം — അക്ഷരം + അക്കം + ചിഹ്നം) <span id="amPassOpt"></span></label>
+        <div style="display:flex; gap:6px;">
+          <input id="amPass" type="password" placeholder="ഉദാ: Mahallu@2026" />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="togglePassFieldVis('amPass')">👁️</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>സ്റ്റാറ്റസ്</label>
+        <select id="amStatus"><option value="Active">Active (സജീവം)</option><option value="Disabled">Disabled (നിർത്തിവെച്ചു)</option></select>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('adminAccountModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitAdminAccount()">💾 സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Digital Receipt Modal -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span>🧾 ഡിജിറ്റൽ രസീത്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('receiptModal')">✕ അടയ്ക്കുക</button></div>
+      <div id="receiptCanvasArea">
+        <div class="rc-head"><img id="rcLogo" style="display:none;" /><h2 id="rcTitle">-</h2><p id="rcSub">-</p><span class="rc-tag">മഹല്ല് വരിസംഖ്യ / ഫണ്ട് റസിപ്റ്റ്</span></div>
+        <div class="rc-row"><span class="k">രസീത് നമ്പർ:</span><span class="v" id="rcNo">-</span></div>
+        <div class="rc-row"><span class="k">തീയതി:</span><span class="v" id="rcDate">-</span></div>
+        <div class="rc-row"><span class="k">മെമ്പർ:</span><span class="v" id="rcMember">-</span></div>
+        <div class="rc-row" id="rcHouseRow"><span class="k">വീട്ടുപേര് / വാർഡ്:</span><span class="v" id="rcHouse">-</span></div>
+        <div class="rc-row"><span class="k">അടച്ച വിവരം:</span><span class="v" id="rcItems">-</span></div>
+        <div class="rc-row"><span class="k">രീതി / കൈപ്പറ്റിയത്:</span><span class="v" id="rcModeCol">-</span></div>
+        <div class="rc-total"><span>ആകെ അടച്ച തുക</span><span id="rcTotal">₹0</span></div>
+        <div class="rc-row" id="rcRemRow"><span class="k">ബാക്കി കുടിശ്ശിക:</span><span class="v" style="color:var(--danger);" id="rcRem">₹0</span></div>
+        <div class="rc-auth-row">
+          <div id="rcQrWrap" style="text-align:center;"><div id="rcQrBox"></div><div id="rcQrCap" style="font-size:0.64rem;color:#4b5563;margin-top:2px;"></div></div>
+          <div style="text-align:center; margin-left:auto; min-width:115px;"><img id="rcSignImg" alt="Sign" /><div id="rcSignLbl" class="rc-sign-line">സെക്രട്ടറി / ട്രഷറർ</div></div>
+        </div>
+        <div id="rcFoot" style="text-align:center;font-size:0.7rem;color:#6b7280;margin-top:8px;padding-top:6px;border-top:1px solid #f3f4f6;">-</div>
+      </div>
+      <div class="btn-row" style="justify-content:center;">
+        <button type="button" id="rcWaBtn" class="btn btn-wa" onclick="shareReceiptToMemberWA()">💬 വാട്സ്ആപ്പിൽ അയക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="shareReceiptImg()">🖼️ ഷെയർ</button>
+        <button type="button" class="btn btn-outline" onclick="downloadReceiptImg()">⬇️ ഡൗൺലോഡ്</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk WA Queue Modal -->
+  <div id="bulkQueueModal" class="modal-backdrop">
+    <div class="modal" style="max-width:460px;">
+      <div class="card-title"><span id="bqTitle">⚡ വാട്സ്ആപ്പ് ക്യൂ</span><button type="button" class="btn btn-secondary btn-sm" onclick="stopBulkQueue()">✕</button></div>
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:var(--primary);">
+        <span id="bqProgTxt">0 / 0</span><span id="bqRemBadge" class="badge badge-green">ബാക്കി: 0</span>
+      </div>
+      <div class="q-progress-bar"><div id="bqFill" class="q-progress-fill"></div></div>
+      <div id="bqActive">
+        <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:10px; margin-bottom:8px;">
+          <div style="font-weight:700;" id="bqName">-</div>
+          <div style="font-size:0.8rem; color:#065f46;" id="bqMeta">-</div>
+        </div>
+        <div id="bqMsg" class="q-preview"></div>
+        <button type="button" id="bqSendBtn" class="btn btn-wa" style="width:100%; padding:12px; margin-bottom:8px;" onclick="sendCurrentBulkItem()">💬 അയക്കുക → അടുത്തയാൾ</button>
+        <div class="btn-row" style="justify-content:space-between;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="skipCurrentBulkItem()">⏭️ Skip</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="stopBulkQueue()">നിർത്തുക</button>
+        </div>
+      </div>
+      <div id="bqDone" class="hidden" style="text-align:center; padding:14px;">
+        <div style="font-size:2rem;">✅</div>
+        <div style="font-weight:700; color:var(--primary); margin:6px 0;" id="bqDoneTxt">പൂർത്തിയായി!</div>
+        <button type="button" class="btn btn-primary" onclick="stopBulkQueue()">ശരി</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // MahalluCode.js Deploy ചെയ്ത ശേഷം ലഭിക്കുന്ന Web App URL താഴെ നൽകുക:
+  const SCRIPT_URL = 'PASTE_MAHALLU_WEB_APP_URL_HERE';
+
+  const ML_MONTHS = ['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
+  let STATE = {
+    admUser: '', admPass: '', pubInfo: null, adminData: null, lastMemberLedger: null,
+    selectedCollectLedger: null, selectedReportLedger: null, isGuestCollect: false,
+    lastReceipt: null, logoData: '', signData: '', activeTab: 'dash',
+    memAuth: { query: '', pin: '' }, sentMap: {}, filteredRepRows: [],
+    memberMap: new Map(), receiptMap: new Map(), fundMap: new Map(),
+    bulkQueue: { active: false, mode: 'pending', ids: [], idx: 0, sent: 0, skipped: 0, awaiting: false },
+    busy: false, latestNotices: []
+  };
+
+  function debounce(fn, w = 180) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), w); }; }
+  const debouncedRenderPending = debounce(() => renderPendingTable(), 180);
+  const debouncedRenderRecentRec = debounce(() => renderRecentReceipts(), 180);
+  const debouncedRenderMembers = debounce(() => renderMembersList(), 180);
+  const debouncedRenderRem = debounce(() => renderReminderList(), 180);
+  const debouncedFilterCollect = debounce(() => filterCollectMembers(), 150);
+  const debouncedFilterRepMem = debounce(() => filterReportMembers(), 150);
+
+  function safeGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function safeDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function showLoader(m) { document.getElementById('loaderText').textContent = m || 'ലോഡ് ചെയ്യുന്നു...'; document.getElementById('loader').classList.add('show'); }
+  function hideLoader() { document.getElementById('loader').classList.remove('show'); }
+  function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
+  function openModal(id) { const el = document.getElementById(id); if (el) { el.classList.add('show'); el.scrollTop = 0; } }
+  function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('show'); }
+  function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function formatYM(ym) { if (!ym || !ym.includes('-')) return ym || ''; const [y, m] = ym.split('-'); return (ML_MONTHS[parseInt(m, 10) - 1] || m) + ' ' + y; }
+  function togglePassFieldVis(id) { const el = document.getElementById(id); if (el) el.type = el.type === 'password' ? 'text' : 'password'; }
+  function handleQueryOrMobilePaste(el) {
+    setTimeout(() => {
+      if (!el) return;
+      const raw = String(el.value || '').trim();
+      const d = raw.replace(/\D/g, '');
+      el.value = (!/[a-zA-Z\u0d00-\u0d7f]/.test(raw) && d.length >= 10) ? d.slice(-10) : raw;
+    }, 10);
+  }
+  function triggerBlobDownload(blob, fn) {
+    const u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = fn; a.style.display = 'none'; document.body.appendChild(a); a.click();
+    setTimeout(() => a.remove(), 200); setTimeout(() => URL.revokeObjectURL(u), 15000);
+  }
+  function downloadCSV(fn, hdrs, rows) {
+    const csv = [hdrs, ...rows].map(r => r.map(c => '"' + String(c === null || c === undefined ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n');
+    triggerBlobDownload(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), fn);
+  }
+  function openWA(url) {
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+  }
+
+  function apiCall(action, payload = {}, loaderMsg = 'ലോഡ് ചെയ്യുന്നു...', silent = false) {
+    const req = { ...payload };
+    if (STATE.admUser && req.username === undefined && !['getPublicInfo','memberCheck','changeMemberPin'].includes(action)) {
+      req.username = STATE.admUser;
+      req.password = STATE.admPass;
+    }
+    if (!silent) showLoader(loaderMsg);
+    return new Promise((resolve, reject) => {
+      const done = (res) => {
+        if (!silent) hideLoader();
+        if (res && res.ok) resolve(res);
+        else { const err = (res && res.error) ? res.error : 'ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല.'; if (!silent) toast(err); reject(new Error(err)); }
+      };
+      const fail = (err) => { if (!silent) { hideLoader(); toast('കണക്ഷൻ പിശക്: ' + (err.message || err)); } reject(err); };
+      if (SCRIPT_URL && SCRIPT_URL !== 'PASTE_MAHALLU_WEB_APP_URL_HERE') {
+        fetch(SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, ...req }) })
+          .then(r => r.json()).then(done).catch(fail);
+      } else if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(done).withFailureHandler(fail).clientCall(action, req);
+      } else {
+        if (!silent) { hideLoader(); toast('SCRIPT_URL index.html-ൽ നൽകിയിട്ടില്ല!'); }
+        reject(new Error('Missing SCRIPT_URL'));
+      }
+    });
+  }
+
+  /* ==================== ANNOUNCEMENTS & PWA NOTIFICATIONS ==================== */
+  function getSeenNoticeIds() {
+    try { return new Set(JSON.parse(safeGet('mh_seen_notices') || '[]')); } catch (e) { return new Set(); }
+  }
+  function markNoticesSeen(list) {
+    const seen = getSeenNoticeIds();
+    (list || []).forEach(n => seen.add(n.noticeId));
+    safeSet('mh_seen_notices', JSON.stringify(Array.from(seen).slice(-80)));
+    updateNotifBadge();
+  }
+  function updateNotifBadge() {
+    const seen = getSeenNoticeIds();
+    const unseen = (STATE.latestNotices || []).filter(n => !seen.has(n.noticeId));
+    const dot = document.getElementById('hdrNotifDot');
+    if (dot) {
+      dot.textContent = unseen.length;
+      dot.classList.toggle('show', unseen.length > 0);
+    }
+    const btn = document.getElementById('enableNotifBtn');
+    if (btn && 'Notification' in window) {
+      if (Notification.permission === 'granted') { btn.textContent = '🔔 നോട്ടിഫിക്കേഷൻ: ON ✓'; btn.className = 'btn btn-secondary btn-sm'; }
+    }
+  }
+  async function requestAppNotificationPermission() {
+    if (!('Notification' in window)) return toast('ഈ ബ്രൗസറിൽ നോട്ടിഫിക്കേഷൻ സപ്പോർട്ട് ഇല്ല.');
+    const perm = await Notification.requestPermission();
+    updateNotifBadge();
+    if (perm === 'granted') {
+      toast('മഹല്ല് അറിയിപ്പുകൾക്കുള്ള ഫോൺ നോട്ടിഫിക്കേഷൻ ഓൺ ചെയ്തു!');
+      triggerDeviceNotificationsForNew(STATE.latestNotices, true);
+    } else {
+      toast('നോട്ടിഫിക്കേഷൻ അനുമതി നിരസിച്ചു.');
+    }
+  }
+  async function triggerDeviceNotificationsForNew(notices, forceLatest = false) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const pushed = new Set(JSON.parse(safeGet('mh_pushed_notices') || '[]'));
+    const targets = forceLatest ? (notices || []).slice(0, 1) : (notices || []).filter(n => !pushed.has(n.noticeId));
+    if (targets.length === 0) return;
+    const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration().catch(() => null) : null;
+    for (let i = 0; i < Math.min(2, targets.length); i++) {
+      const n = targets[i];
+      const title = (n.priority === 'URGENT' ? '🚨 ' : '📢 ') + n.title;
+      const opts = { body: n.message.slice(0, 140), icon: './icon-192.png', badge: './icon-192.png', tag: 'mh_' + n.noticeId };
+      try {
+        if (reg && reg.showNotification) await reg.showNotification(title, opts);
+        else new Notification(title, opts);
+      } catch (e) {}
+      pushed.add(n.noticeId);
+    }
+    safeSet('mh_pushed_notices', JSON.stringify(Array.from(pushed).slice(-80)));
+  }
+
+  function renderDashboardNotices(list) {
+    STATE.latestNotices = list || [];
+    const card = document.getElementById('dashboardNoticesCard');
+    const wrap = document.getElementById('dashboardNoticesList');
+    if (!list || list.length === 0) {
+      card.classList.add('hidden');
+      updateNotifBadge();
+      return;
+    }
+    card.classList.remove('hidden');
+    wrap.innerHTML = list.map(n => `
+      <div class="notice-card ${n.priority === 'URGENT' ? 'urgent' : ''}">
+        <div class="notice-head">
+          <div class="notice-title">${n.priority === 'URGENT' ? '🚨 ' : '📢 '}${esc(n.title)}</div>
+          <span class="badge ${n.priority === 'URGENT' ? 'badge-red' : 'badge-green'}">${esc(n.date)}</span>
+        </div>
+        <div class="notice-body">${esc(n.message)}</div>
+        <div class="notice-meta">${n.postedBy ? 'അറിയിച്ചത്: ' + esc(n.postedBy) : ''}</div>
+      </div>`).join('');
+    updateNotifBadge();
+    triggerDeviceNotificationsForNew(list, false);
+  }
+
+  function openNoticeModal() {
+    const list = STATE.latestNotices || [];
+    document.getElementById('modalNoticesList').innerHTML = list.length === 0
+      ? '<div style="color:var(--muted);font-size:0.85rem;">നിലവിൽ പുതിയ അറിയിപ്പുകൾ ഒന്നുമില്ല.</div>'
+      : list.map(n => `<div class="notice-card ${n.priority === 'URGENT' ? 'urgent' : ''}"><div class="notice-head"><div class="notice-title">${n.priority === 'URGENT' ? '🚨 ' : '📢 '}${esc(n.title)}</div><span class="badge badge-gray">${esc(n.date)}</span></div><div class="notice-body">${esc(n.message)}</div><div class="notice-meta">${esc(n.postedBy || '')}</div></div>`).join('');
+    markNoticesSeen(list);
+    openModal('noticeViewModal');
+  }
+
+  /* ==================== COMMITTEE CONTACTS DISPLAY ==================== */
+  function buildContactsHTML(s) {
+    if (!s) return 'വിവരങ്ങൾ ലഭ്യമല്ല.';
+    let html = '';
+    const offLines = [];
+    if (s.officeAddress) offLines.push(`<div><b>📍 വിലാസം:</b> ${esc(s.officeAddress)}</div>`);
+    if (s.officeHours) offLines.push(`<div><b>🕒 ഓഫീസ് സമയം:</b> ${esc(s.officeHours)}</div>`);
+    if (s.officeEmail) offLines.push(`<div><b>✉️ ഇമെയിൽ:</b> ${esc(s.officeEmail)}</div>`);
+    const offBtns = [];
+    const ph = String(s.officePhone || '').replace(/\D/g, '');
+    const wa = String(s.officeWhatsapp || s.officePhone || '').replace(/\D/g, '').slice(-10);
+    if (ph) offBtns.push(`<a href="tel:${ph}" class="btn btn-primary btn-sm">📞 ഓഫീസ് വിളിക്കുക (${esc(s.officePhone)})</a>`);
+    if (wa.length === 10) offBtns.push(`<a href="https://wa.me/91${wa}" target="_blank" class="btn btn-wa btn-sm">💬 ഓഫീസ് വാട്സ്ആപ്പ്</a>`);
+    if (s.mapsUrl) offBtns.push(`<a href="${esc(s.mapsUrl)}" target="_blank" class="btn btn-outline btn-sm">🗺️ ലൊക്കേഷൻ</a>`);
+    if (offLines.length || offBtns.length) {
+      html += `<div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:11px; padding:11px; margin-bottom:11px; font-size:0.83rem; color:#064e3b;">${offLines.join('')}${offBtns.length ? `<div class="btn-row" style="margin-top:8px;">${offBtns.join('')}</div>` : ''}</div>`;
+    }
+    const cs = Array.isArray(s.contacts) ? s.contacts.filter(c => c.name || c.phone) : [];
+    if (cs.length > 0) {
+      html += '<div class="contact-grid">' + cs.map(c => {
+        const cph = String(c.phone || '').replace(/\D/g, '');
+        const cwa = String(c.whatsapp || c.phone || '').replace(/\D/g, '').slice(-10);
+        return `<div class="contact-item"><div style="font-size:0.74rem; color:var(--primary); font-weight:700;">${esc(c.role || 'ഭാരവാഹി')}</div><div style="font-weight:700; font-size:0.92rem; color:#111827;">${esc(c.name || '-')}</div>${c.phone ? `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:7px;">📱 ${esc(c.phone)}</div>` : ''}<div class="btn-row">${cph ? `<a href="tel:${cph}" class="btn btn-outline btn-sm">📞 വിളിക്കുക</a>` : ''}${cwa.length === 10 ? `<a href="https://wa.me/91${cwa}" target="_blank" class="btn btn-wa btn-sm">💬 WA</a>` : ''}</div></div>`;
+      }).join('') + '</div>';
+    }
+    return html || '<div style="font-size:0.83rem; color:var(--muted);">ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ അഡ്മിൻ സെറ്റിംഗ്സിൽ ചേർത്തിട്ടില്ല.</div>';
+  }
+
+  function openContactModal() {
+    const s = (STATE.adminData && STATE.adminData.settings) || (STATE.pubInfo && STATE.pubInfo.settings);
+    document.getElementById('modalContactsBody').innerHTML = buildContactsHTML(s);
+    openModal('contactViewModal');
+  }
+
+  function applyHeaderAndPublicUI(s) {
+    if (!s) return;
+    document.getElementById('hdrName').textContent = s.headerTitle || s.mahalluName || 'പൂക്കാട്ടിരി മഹല്ല്';
+    document.title = s.headerTitle || s.mahalluName || 'Mahallu Fee Management';
+    const subP = [s.place, s.regNo ? ('രജി. നം: ' + s.regNo) : '', s.officePhone ? ('ഫോൺ: ' + s.officePhone) : ''].filter(Boolean);
+    document.getElementById('hdrSub').textContent = s.headerSubtitle || subP.join(' | ');
+    document.getElementById('pageFooter').textContent = s.pageFooter || ('© ' + (s.mahalluName || 'മഹല്ല് കമ്മിറ്റി'));
+    const lg = document.getElementById('hdrLogo');
+    if (s.logo) { lg.src = s.logo; lg.style.display = 'block'; } else lg.style.display = 'none';
+    if (s.sheetUrl) document.getElementById('openSheetLink').href = s.sheetUrl;
+    document.getElementById('publicContactsContent').innerHTML = buildContactsHTML(s);
+  }
+
+  /* ==================== MEMBER LOGIN & DASHBOARD ==================== */
+  async function runMemberCheck(selectedYear) {
+    const q = (document.getElementById('pubQuery').value || STATE.memAuth.query || '').trim();
+    const pin = (document.getElementById('pubPin').value || STATE.memAuth.pin || '').trim();
+    if (!q) return toast('മൊബൈൽ നമ്പറോ Member ID-യോ നൽകുക.');
+    if (!pin || pin.length < 4) return toast('രഹസ്യ PIN നൽകുക.');
+    try {
+      const res = await apiCall('memberCheck', { query: q, memberPin: pin, year: selectedYear || '' }, 'വിവരങ്ങൾ പരിശോധിക്കുന്നു...');
+      STATE.memAuth = { query: q, pin: pin };
+      STATE.lastMemberLedger = res.data;
+      if (document.getElementById('pubRemember').checked) {
+        safeSet('mh_mem_auth', JSON.stringify({ q, p: btoa(unescape(encodeURIComponent(pin))) }));
+      } else safeDel('mh_mem_auth');
+      renderMemberDashboard(res.data);
+    } catch (e) {}
+  }
+
+  function logoutMember() {
+    STATE.memAuth = { query: '', pin: '' }; STATE.lastMemberLedger = null;
+    safeDel('mh_mem_auth');
+    document.getElementById('pubResult').classList.add('hidden');
+    document.getElementById('pubLoginCard').classList.remove('hidden');
+    document.getElementById('pubPin').value = '';
+    if (STATE.pubInfo) renderDashboardNotices(STATE.pubInfo.publicNotices || []);
+    toast('ലോഗ് ഔട്ട് ചെയ്തു.');
+  }
+
+  function renderMemberDashboard(d) {
+    document.getElementById('pubLoginCard').classList.add('hidden');
+    document.getElementById('pubResult').classList.remove('hidden');
+    if (d.notices) renderDashboardNotices(d.notices);
+
+    const m = d.member;
+    document.getElementById('pubMemName').textContent = m.memberName;
+    document.getElementById('pubMemId').textContent = m.memberId;
+    document.getElementById('pubMemRel').textContent = m.relationName || '-';
+    document.getElementById('pubMemHouse').textContent = m.houseName || '-';
+    document.getElementById('pubMemWard').textContent = m.wardArea || '-';
+    document.getElementById('pubMemMob').textContent = m.mobile || '-';
+    document.getElementById('pubMemRate').textContent = '₹' + m.monthlyRate + '/മാസം';
+    document.getElementById('pubOldBal').textContent = '₹' + m.oldBalanceRemaining;
+    document.getElementById('pubTotalPending').textContent = '₹' + d.totalPending;
+    document.getElementById('pubMonthlyPend').textContent = '₹' + d.monthlyPendingTotal;
+    document.getElementById('pubFundPend').textContent = '₹' + d.specialPendingTotal;
+    document.getElementById('pubYearPaid').textContent = '₹' + d.yearPaidTotal;
+
+    const al = document.getElementById('pubUnpaidAlert');
+    const dueParts = [];
+    if (m.oldBalanceRemaining > 0) dueParts.push('മുൻകുടിശ്ശിക ₹' + m.oldBalanceRemaining);
+    if (d.pendingMonthsAll.length > 0) dueParts.push(d.pendingMonthsAll.map(x => formatYM(x.ym) + ' (₹' + x.amount + ')').join(', '));
+    const dueFunds = (d.fundStatuses || []).filter(f => f.remainingAmount > 0);
+    if (dueFunds.length > 0) dueParts.push(dueFunds.map(f => f.fundName + ' (₹' + f.remainingAmount + ')').join(', '));
+    if (dueParts.length > 0) { al.innerHTML = '<b>അടയ്ക്കാനുള്ള കുടിശ്ശിക:</b> ' + esc(dueParts.join(' + ')); al.classList.remove('hidden'); }
+    else al.classList.add('hidden');
+
+    const s = (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    const upiCard = document.getElementById('pubUpiCard');
+    if (s.upiId && d.totalPending > 0 && typeof QRCode !== 'undefined') {
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.mahalluName || 'Mahallu')}&am=${d.totalPending}&cu=INR&tn=${encodeURIComponent('Mahallu ' + m.memberId)}`;
+      const qb = document.getElementById('pubUpiQr'); qb.innerHTML = '';
+      new QRCode(qb, { text: upiUrl, width: 110, height: 110, correctLevel: QRCode.CorrectLevel.M });
+      document.getElementById('pubUpiDetails').innerHTML = `UPI ID: <b>${esc(s.upiId)}</b> | കുടിശ്ശിക: <b>₹${d.totalPending}</b>`;
+      document.getElementById('pubUpiPayBtn').href = upiUrl;
+      upiCard.classList.remove('hidden');
+    } else upiCard.classList.add('hidden');
+
+    document.getElementById('pubYearSelect').innerHTML = d.availableYears.map(y => `<option value="${y}" ${y == d.viewYear ? 'selected' : ''}>${y}</option>`).join('');
+    document.getElementById('pubMonthsGrid').innerHTML = d.monthsGrid.map(mo => {
+      if (mo.isPartial) return `<div class="m-card partial"><b>${ML_MONTHS[mo.monthNum-1]} ${d.viewYear}</b><div style="font-weight:700;">ബാക്കി ₹${mo.remainingAmount}</div><div style="font-size:0.7rem;">അടച്ചത് ₹${mo.paidAmount}/${mo.expectedFee}</div></div>`;
+      const lbl = mo.status === 'paid' ? `അടച്ചു ✓ (${esc(mo.receiptNo)})` : mo.status === 'pending' ? 'കുടിശ്ശിക ✕' : mo.status === 'upcoming' ? 'വരാനിരിക്കുന്നത്' : 'ഒഴിവ്';
+      return `<div class="m-card ${mo.status}"><b>${ML_MONTHS[mo.monthNum-1]} ${d.viewYear}</b><div style="font-weight:700;">₹${mo.fee}</div><div style="font-size:0.7rem;">${lbl}</div></div>`;
+    }).join('');
+
+    const activeFunds = (d.fundStatuses || []).filter(f => f.status === 'Active' || f.paidAmount > 0);
+    const fCard = document.getElementById('pubFundsCard');
+    if (activeFunds.length > 0) {
+      fCard.classList.remove('hidden');
+      document.getElementById('pubFundsWrap').innerHTML = '<table><thead><tr><th>പിരിവ്</th><th>നിശ്ചിത തുക</th><th>അടച്ചത്</th><th>ബാക്കി</th></tr></thead><tbody>' +
+        activeFunds.map(f => `<tr><td><b>${esc(f.fundName)}</b>${f.dueDate ? `<br><span style="font-size:0.72rem;color:var(--muted)">അവസാന തീയതി: ${esc(f.dueDate)}</span>` : ''}</td><td>${f.fundType === 'FIXED_ALL' ? '₹' + f.targetAmount : 'ഇഷ്ടമുള്ള തുക'}</td><td style="color:var(--primary);font-weight:700;">₹${f.paidAmount}</td><td style="color:${f.remainingAmount>0?'var(--danger)':'var(--primary)'};font-weight:700;">${f.remainingAmount > 0 ? '₹' + f.remainingAmount : '✓'}</td></tr>`).join('') + '</tbody></table>';
+    } else fCard.classList.add('hidden');
+
+    const allowRec = s.publicReceiptDownload !== false;
+    document.getElementById('pubReceiptsWrap').innerHTML = '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>വിവരം</th><th>തുക</th>' + (allowRec ? '<th>രസീത്</th>' : '') + '</tr></thead><tbody>' +
+      (d.recentReceipts.length === 0 ? `<tr><td colspan="${allowRec?5:4}">രസീതുകളില്ല.</td></tr>` : d.recentReceipts.map(r => `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.items.map(it => /^\d{4}-\d{2}$/.test(it) ? formatYM(it) : it).join(', '))}</td><td><b>₹${r.total}</b></td>${allowRec ? `<td><button type="button" class="btn btn-outline btn-sm" onclick="openPublicReceipt('${esc(r.receiptNo)}')">🧾 രസീത്</button></td>` : ''}</tr>`).join('')) + '</tbody></table>';
+  }
+
+  function openMemberPinModal() {
+    document.getElementById('mpcOld').value = ''; document.getElementById('mpcNew').value = ''; document.getElementById('mpcCfm').value = '';
+    openModal('memberPinModal');
+  }
+  async function submitMemberPinChange() {
+    const o = document.getElementById('mpcOld').value.trim(), n = document.getElementById('mpcNew').value.trim(), c = document.getElementById('mpcCfm').value.trim();
+    if (!o || !n) return toast('PIN നൽകുക.');
+    if (n !== c) return toast('പുതിയ PIN ഒരേപോലെയല്ല.');
+    try {
+      const res = await apiCall('changeMemberPin', { query: STATE.memAuth.query, currentPin: o, newPin: n }, 'PIN മാറ്റുന്നു...');
+      STATE.memAuth.pin = n; document.getElementById('pubPin').value = n;
+      if (safeGet('mh_mem_auth')) safeSet('mh_mem_auth', JSON.stringify({ q: STATE.memAuth.query, p: btoa(unescape(encodeURIComponent(n))) }));
+      closeModal('memberPinModal'); toast(res.message);
+    } catch (e) {}
+  }
+
+  /* ==================== ADMIN LOGIN & NAVIGATION ==================== */
+  function openAdminGate() {
+    if (STATE.admUser && STATE.admPass) {
+      const admSec = document.getElementById('adminSection');
+      const goingAdmin = admSec.classList.contains('hidden');
+      document.getElementById('publicSection').classList.toggle('hidden', goingAdmin);
+      admSec.classList.toggle('hidden', !goingAdmin);
+      document.getElementById('adminToggleBtn').textContent = goingAdmin ? '🌐' : '🔓';
+      return;
+    }
+    document.getElementById('admUserIn').value = safeGet('mh_last_adm_user') || '';
+    document.getElementById('admPassIn').value = '';
+    openModal('adminLoginModal');
+  }
+
+  async function submitAdminLogin() {
+    const u = document.getElementById('admUserIn').value.trim(), p = document.getElementById('admPassIn').value.trim();
+    if (!u || !p) return toast('യൂസർനെയിമും പാസ്‌വേഡും നൽകുക.');
+    try {
+      const res = await apiCall('adminLogin', { username: u, password: p }, 'അഡ്മിൻ പാനൽ തുറക്കുന്നു...');
+      STATE.admUser = u; STATE.admPass = p; STATE.adminData = res.data;
+      safeSet('mh_last_adm_user', u);
+      safeSet('mh_adm_sess', JSON.stringify({ u: btoa(unescape(encodeURIComponent(u))), p: btoa(unescape(encodeURIComponent(p))), ts: Date.now() }));
+      closeModal('adminLoginModal');
+      document.getElementById('publicSection').classList.add('hidden');
+      document.getElementById('adminSection').classList.remove('hidden');
+      document.getElementById('adminToggleBtn').textContent = '🌐';
+      hydrateAdminUI();
+    } catch (e) {}
+  }
+
+  function logoutAdmin() {
+    STATE.admUser = ''; STATE.admPass = ''; STATE.adminData = null;
+    safeDel('mh_adm_sess');
+    document.getElementById('adminSection').classList.add('hidden');
+    document.getElementById('publicSection').classList.remove('hidden');
+    document.getElementById('adminToggleBtn').textContent = '🔒';
+  }
+
+  async function refreshAdminData(silent = false) {
+    if (!STATE.admUser) return;
+    try {
+      const res = await apiCall('getAdminData', {}, 'പുതുക്കുന്നു...', silent);
+      STATE.adminData = res.data;
+      hydrateAdminUI();
+    } catch (e) {}
+  }
+
+  async function runFullSync() {
+    try {
+      const res = await apiCall('syncSheetNow', {}, 'ഷീറ്റ് സിങ്ക് ചെയ്യുന്നു...');
+      STATE.adminData = res.data;
+      hydrateAdminUI();
+      toast('സിങ്ക് പൂർത്തിയായി!');
+    } catch (e) {}
+  }
+
+  function switchAdminTab(tabKey, btnEl) {
+    STATE.activeTab = tabKey;
+    document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.add('hidden'));
+    const pane = document.getElementById('tab-' + tabKey);
+    if (pane) pane.classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    if (tabKey === 'dash') { renderPendingTable(); renderRecentReceipts(); }
+    else if (tabKey === 'funds') renderFundsTable();
+    else if (tabKey === 'notices') renderAdminNotices();
+    else if (tabKey === 'remind') renderReminderTab();
+    else if (tabKey === 'reports') { renderCollectionReport(); renderFundSummaryReport(); }
+    else if (tabKey === 'members') renderMembersList();
+    else if (tabKey === 'settings') renderSettingsTab();
+  }
+  function activateAdminTabByKey(key) {
+    const btn = document.querySelector(`.tab-btn[data-tab="${key}"]`);
+    switchAdminTab(key, btn);
+  }
+
+  function hydrateAdminUI() {
+    const d = STATE.adminData; if (!d) return;
+    STATE.memberMap = new Map(); STATE.receiptMap = new Map(); STATE.fundMap = new Map();
+    (d.members || []).forEach(m => {
+      m._q = [m.memberId, m.memberName, m.relationName, m.houseName, m.wardArea, m.mobile].join(' ').toLowerCase();
+      STATE.memberMap.set(m.memberId, m);
+    });
+    (d.allReceipts || []).forEach(r => {
+      r._q = [r.receiptNo, r.memberId, r.memberName, r.houseName, r.wardArea, r.mobile].join(' ').toLowerCase();
+      STATE.receiptMap.set(r.receiptNo, r);
+    });
+    (d.funds || []).forEach(f => STATE.fundMap.set(f.fundId, f));
+
+    STATE.pubInfo = { settings: d.settings, publicNotices: (d.notices || []).filter(n => n.status === 'Active' && n.target === 'PUBLIC') };
+    applyHeaderAndPublicUI(d.settings);
+
+    const ca = d.currentAdmin || {};
+    const perms = ca.perms || {};
+    document.getElementById('adminIdentityBadge').textContent = `👤 ${ca.fullName || ca.username} (${ca.role || 'Admin'})`;
+    document.getElementById('syncStatusText').textContent = 'സിങ്ക് ✓ (' + (d.syncedAt || '') + ')';
+    document.getElementById('weakCredBanner').classList.toggle('hidden', !d.settings.isWeakAdminCreds);
+
+    // Role-based UI visibility
+    document.querySelector('.tab-btn[data-tab="funds"]').classList.toggle('hidden', !perms.canManageFunds);
+    document.querySelector('.tab-btn[data-tab="notices"]').classList.toggle('hidden', !perms.canPostNotices);
+    document.querySelector('.tab-btn[data-tab="settings"]').classList.toggle('hidden', !perms.canManageSettings);
+    document.getElementById('adminsManageCard').classList.toggle('hidden', !perms.canManageAdmins);
+    document.getElementById('addMemberBtn').classList.toggle('hidden', !perms.canManageMembers);
+
+    // Stats
+    document.getElementById('stToday').textContent = '₹' + d.stats.todayCollection;
+    document.getElementById('stMonth').textContent = '₹' + d.stats.monthCollection;
+    document.getElementById('stPending').textContent = '₹' + d.stats.totalPendingAll;
+    document.getElementById('stFunds').textContent = '₹' + d.stats.specialFundsTotalAll;
+    document.getElementById('stMembers').textContent = d.stats.activeMembers;
+
+    // Populate ward filters & datalist
+    const wardOpts = '<option value="">എല്ലാ വാർഡുകളും</option>' + (d.wards || []).map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
+    ['pendWardFilter', 'remWardFilter', 'repWard', 'memWardFilter', 'bulkFeeWard'].forEach(id => {
+      const el = document.getElementById(id); if (!el) return;
+      const prev = el.value; el.innerHTML = wardOpts; if (prev) el.value = prev;
+    });
+    document.getElementById('wardDataList').innerHTML = (d.wards || []).map(w => `<option value="${esc(w)}"></option>`).join('');
+
+    // Report category options (All / Monthly / Old Balance / Each Special Fund)
+    const rcEl = document.getElementById('repCategory');
+    const prevRc = rcEl.value;
+    rcEl.innerHTML = '<option value="">എല്ലാ ഇനങ്ങളും</option><option value="MONTHLY">മാസവരി മാത്രം</option><option value="OLD_BALANCE">മുൻകുടിശ്ശിക</option><option value="ALL_FUNDS">എല്ലാ പ്രത്യേക പിരിവുകളും</option>' +
+      (d.funds || []).map(f => `<option value="FUND:${esc(f.fundId)}">🎁 ${esc(f.fundName)}</option>`).join('');
+    if (prevRc) rcEl.value = prevRc;
+
+    // Defaults for inputs
+    if (!document.getElementById('colDate').value) document.getElementById('colDate').value = d.today;
+    document.getElementById('colReceiptNo').value = d.settings.nextReceiptNo;
+    if (!document.getElementById('colCollector').value) document.getElementById('colCollector').value = ca.fullName || 'Admin';
+    if (!document.getElementById('repMonth').value) document.getElementById('repMonth').value = d.currentYM;
+    if (!document.getElementById('repYear').value) document.getElementById('repYear').value = d.currentYM.split('-')[0];
+    if (!document.getElementById('repFrom').value) document.getElementById('repFrom').value = d.currentYM + '-01';
+    if (!document.getElementById('repTo').value) document.getElementById('repTo').value = d.today;
+
+    switchAdminTab(STATE.activeTab || 'dash', document.querySelector(`.tab-btn[data-tab="${STATE.activeTab || 'dash'}"]`));
+  }
+
+  /* ==================== SORTING HELPER ==================== */
+  function sortMembersArray(arr, sortBy) {
+    const list = arr.slice();
+    const cmpStr = (a, b) => String(a || '').localeCompare(String(b || ''), 'ml');
+    list.sort((a, b) => {
+      if (sortBy === 'house_asc') return cmpStr(a.houseName || 'zzz', b.houseName || 'zzz') || cmpStr(a.memberName, b.memberName);
+      if (sortBy === 'ward_house') return cmpStr(a.wardArea || 'zzz', b.wardArea || 'zzz') || cmpStr(a.houseName || 'zzz', b.houseName || 'zzz') || cmpStr(a.memberName, b.memberName);
+      if (sortBy === 'name_asc') return cmpStr(a.memberName, b.memberName);
+      if (sortBy === 'id_asc') return cmpStr(a.memberId, b.memberId);
+      if (sortBy === 'pending_desc') return (b.totalPending - a.totalPending) || cmpStr(a.houseName, b.houseName);
+      if (sortBy === 'fee_desc') return (b.monthlyRate - a.monthlyRate) || cmpStr(a.memberName, b.memberName);
+      return 0;
+    });
+    return list;
+  }
+
+  /* ==================== DASHBOARD PENDING & RECEIPTS ==================== */
+  function getFilteredPending() {
+    const w = document.getElementById('pendWardFilter').value;
+    const q = document.getElementById('pendSearch').value.trim().toLowerCase();
+    const sortBy = document.getElementById('pendSortBy').value;
+    const list = (STATE.adminData.members || []).filter(m => m.totalPending > 0 && m.status !== 'Archived' && (!w || m.wardArea === w) && (!q || m._q.includes(q)));
+    return sortMembersArray(list, sortBy);
+  }
+  function renderPendingTable() {
+    const list = getFilteredPending();
+    let html = `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">കുടിശ്ശികയുള്ളവർ: <b>${list.length}</b> പേർ</div><table><thead><tr><th>ID</th><th>മെമ്പർ & വീട്ടുപേര്</th><th>വാർഡ്</th><th>മാസവരി ബാക്കി</th><th>പ്രത്യേക ഫണ്ട്</th><th>ആകെ</th><th>ആക്ഷൻ</th></tr></thead><tbody>`;
+    if (list.length === 0) html += '<tr><td colspan="7">കുടിശ്ശികയുള്ളവർ ആരുമില്ല! ✓</td></tr>';
+    else list.slice(0, 120).forEach(m => {
+      html += `<tr><td><b>${esc(m.memberId)}</b></td><td><b>${esc(m.memberName)}</b>${m.relationName ? ` <span style="font-size:0.74rem;color:var(--muted)">(${esc(m.relationName)})</span>` : ''}<br><span style="font-size:0.75rem;color:#065f46;">🏠 ${esc(m.houseName || '-')} • 📱 ${esc(m.mobile || 'ഇല്ല')}</span></td><td>${esc(m.wardArea || '-')}</td><td style="color:var(--danger);">₹${m.monthlyPendingTotal}</td><td style="color:var(--info);">₹${m.specialPendingTotal}</td><td><b style="color:var(--danger);">₹${m.totalPending}</b></td><td class="btn-row"><button type="button" class="btn btn-primary btn-sm" onclick="quickCollect('${esc(m.memberId)}')">പിരിവ്</button>${m.mobile ? `<button type="button" class="btn btn-wa btn-sm" onclick="sendQuickDueWA('${esc(m.memberId)}')">💬</button>` : ''}</td></tr>`;
+    });
+    document.getElementById('pendingTableWrap').innerHTML = html + '</tbody></table>';
+  }
+
+  function renderRecentReceipts() {
+    const q = (document.getElementById('recSearch').value || '').trim().toLowerCase();
+    const canDel = STATE.adminData.currentAdmin.perms.canDelete;
+    const list = (STATE.adminData.allReceipts || []).filter(r => !q || r._q.includes(q)).slice(0, 50);
+    let html = '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>മെമ്പർ</th><th>വിവരം</th><th>തുക</th><th>കൈപ്പറ്റിയത്</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+    if (list.length === 0) html += '<tr><td colspan="7">രസീതുകളില്ല.</td></tr>';
+    else list.forEach(r => {
+      const items = [...(r.months || []).map(formatYM), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : []), ...(r.funds || []).map(f => f.fundName + ' ₹' + f.amount)].join(', ');
+      html += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td><b>${esc(r.memberName)}</b> (${esc(r.memberId)})<br><span style="font-size:0.73rem;color:var(--muted)">${esc(r.houseName || '')}</span></td><td style="font-size:0.76rem;">${esc(items)}</td><td><b>₹${r.total}</b></td><td style="font-size:0.75rem;">${esc(r.collectedBy)}${r.collectedRole ? ` (${esc(r.collectedRole)})` : ''}</td><td class="btn-row"><button type="button" class="btn btn-primary btn-sm" onclick="openSavedReceipt('${esc(r.receiptNo)}')">🧾 രസീത്</button>${canDel ? `<button type="button" class="btn btn-danger btn-sm" onclick="cancelReceipt('${esc(r.receiptNo)}')">റദ്ദാക്കുക</button>` : ''}</td></tr>`;
+    });
+    document.getElementById('recentRecWrap').innerHTML = html + '</tbody></table>';
+  }
+
+  async function cancelReceipt(recNo) {
+    if (!confirm('രസീത് #' + recNo + ' റദ്ദാക്കണമോ?')) return;
+    try { const res = await apiCall('deleteReceipt', { receiptNo: recNo }, 'റദ്ദാക്കുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+
+  /* ==================== COLLECTION ==================== */
+  function quickCollect(mid) { activateAdminTabByKey('collect'); loadMemberForCollection(mid); }
+  function filterCollectMembers() {
+    const q = document.getElementById('colSearch').value.trim().toLowerCase(), box = document.getElementById('colSearchResults');
+    if (!q) { box.innerHTML = ''; return; }
+    const hits = (STATE.adminData.members || []).filter(m => m.status !== 'Archived' && m._q.includes(q)).slice(0, 15);
+    box.innerHTML = hits.length === 0 ? '<div style="font-size:0.8rem;color:var(--muted);padding:6px;">ആരെയും കണ്ടെത്തിയില്ല.</div>' :
+      hits.map(m => `<div onclick="loadMemberForCollection('${esc(m.memberId)}')" style="padding:9px 11px;border:1px solid var(--border);border-radius:9px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#f9fafb;"><div><b>${esc(m.memberName)}</b> <span class="badge badge-gray">${esc(m.memberId)}</span>${m.relationName ? ` (${esc(m.relationName)})` : ''}<div style="font-size:0.75rem;color:#065f46;">🏠 ${esc(m.houseName || '-')} • ${esc(m.wardArea || '-')} • 📱 ${esc(m.mobile || '-')}</div></div><b style="color:${m.totalPending>0?'var(--danger)':'var(--primary)'};">₹${m.totalPending}</b></div>`).join('');
+  }
+  function selectTopCollectMatch() {
+    const q = document.getElementById('colSearch').value.trim().toLowerCase();
+    const hits = (STATE.adminData.members || []).filter(m => m.status !== 'Archived' && m._q.includes(q));
+    if (hits.length === 1) loadMemberForCollection(hits[0].memberId);
+    else filterCollectMembers();
+  }
+
+  function openGuestDonationMode() {
+    STATE.isGuestCollect = true; STATE.selectedCollectLedger = null;
+    document.getElementById('collectWorkArea').classList.remove('hidden');
+    document.getElementById('colMName').textContent = '🎁 പൊതു സംഭാവന / പ്രത്യേക ഫണ്ട്';
+    document.getElementById('colMId').textContent = 'GUEST';
+    document.getElementById('colMInfo').textContent = 'മഹല്ല് മെമ്പർ അല്ലാത്തവരിൽ നിന്നോ പൊതുവായോ ലഭിക്കുന്ന സംഭാവനകൾക്ക് രസീത് നൽകാം.';
+    document.getElementById('colGuestNameBox').classList.remove('hidden');
+    document.getElementById('colGuestName').value = '';
+    document.getElementById('colMonthlyBlock').classList.add('hidden');
+    document.getElementById('colPendingMonths').innerHTML = '';
+    document.getElementById('colUpcomingMonths').innerHTML = '';
+    document.getElementById('colOldBalPay').value = 0;
+    renderCollectFundsUI(null);
+    document.getElementById('colReceiptNo').value = STATE.adminData.settings.nextReceiptNo;
+    recalcCollectTotal();
+  }
+
+  async function loadMemberForCollection(memberId) {
+    document.getElementById('colSearchResults').innerHTML = '';
+    STATE.isGuestCollect = false;
+    try {
+      const res = await apiCall('getMemberLedger', { memberId }, 'കണക്കുകൾ എടുക്കുന്നു...');
+      const l = res.data; STATE.selectedCollectLedger = l;
+      const m = l.member;
+      document.getElementById('collectWorkArea').classList.remove('hidden');
+      document.getElementById('colGuestNameBox').classList.add('hidden');
+      document.getElementById('colMonthlyBlock').classList.remove('hidden');
+      document.getElementById('colMName').textContent = m.memberName + (m.relationName ? ' (' + m.relationName + ')' : '');
+      document.getElementById('colMId').textContent = m.memberId;
+      document.getElementById('colMInfo').innerHTML = `🏠 <b>${esc(m.houseName || '-')}</b> | വാർഡ്: <b>${esc(m.wardArea || '-')}</b> | 📱 <b>${esc(m.mobile || 'ഇല്ല')}</b> | മാസവരി: <b>₹${m.monthlyRate}</b>`;
+
+      document.getElementById('colPendingMonths').innerHTML = l.pendingMonthsAll.length === 0
+        ? '<div style="font-size:0.82rem;color:var(--primary);grid-column:1/-1;">മാസവരി കുടിശ്ശിക ഒന്നുമില്ല ✓</div>'
+        : l.pendingMonthsAll.map(pm => `<label class="fee-check ${pm.isPartial?'partial-chk':'pending-chk'}"><input type="checkbox" class="month-chk" data-ym="${pm.ym}" data-amt="${pm.amount}" checked onchange="recalcCollectTotal()" /><div><b>${formatYM(pm.ym)}</b><div style="font-size:0.75rem;color:var(--danger);">₹${pm.amount}</div></div></label>`).join('');
+
+      document.getElementById('colUpcomingMonths').innerHTML = l.upcomingMonths.map(um => `<label class="fee-check advance-chk"><input type="checkbox" class="month-chk adv-chk" data-ym="${um.ym}" data-amt="${um.amount}" onchange="recalcCollectTotal()" /><div><b>${formatYM(um.ym)}</b><div style="font-size:0.75rem;color:var(--accent);">₹${um.amount}</div></div></label>`).join('');
+
+      const ob = document.getElementById('colOldBalBox');
+      if (m.oldBalanceRemaining > 0) { ob.classList.remove('hidden'); document.getElementById('colOldBalRem').textContent = m.oldBalanceRemaining; document.getElementById('colOldBalPay').value = 0; }
+      else { ob.classList.add('hidden'); document.getElementById('colOldBalPay').value = 0; }
+
+      renderCollectFundsUI(l);
+      document.getElementById('colReceiptNo').value = STATE.adminData.settings.nextReceiptNo;
+      recalcCollectTotal();
+    } catch (e) {}
+  }
+
+  function renderCollectFundsUI(ledger) {
+    const activeFunds = (STATE.adminData.funds || []).filter(f => f.status === 'Active');
+    const wrap = document.getElementById('colFundsList');
+    if (activeFunds.length === 0) {
+      wrap.innerHTML = '<div style="font-size:0.79rem;color:var(--muted);">നിലവിൽ സജീവമായ പ്രത്യേക പിരിവുകൾ ഒന്നുമില്ല.</div>';
+      return;
+    }
+    const statusById = {};
+    if (ledger && ledger.fundStatuses) ledger.fundStatuses.forEach(fs => statusById[fs.fundId] = fs);
+    wrap.innerHTML = activeFunds.map(f => {
+      const fs = statusById[f.fundId];
+      const defAmt = (f.fundType === 'FIXED_ALL') ? (fs ? fs.remainingAmount : f.targetAmount) : '';
+      const paidNote = fs && fs.paidAmount > 0 ? `<span class="badge badge-green">അടച്ചത് ₹${fs.paidAmount}</span>` : '';
+      return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid #ddd6fe;background:#f5f3ff;border-radius:10px;margin-bottom:6px;">
+        <input type="checkbox" class="fund-chk" data-fid="${esc(f.fundId)}" style="width:auto;transform:scale(1.15);accent-color:#6d28d9;" onchange="recalcCollectTotal()" />
+        <div style="flex:1;min-width:150px;"><b>${esc(f.fundName)}</b> ${paidNote}<div style="font-size:0.73rem;color:#5b21b6;">${f.fundType === 'FIXED_ALL' ? 'നിശ്ചിത തുക: ₹' + f.targetAmount : 'ഇഷ്ടമുള്ള തുക / സംഭാവന'}</div></div>
+        <input type="number" min="0" class="fund-amt-in" data-fid="${esc(f.fundId)}" value="${defAmt}" placeholder="തുക ₹" style="width:110px;padding:6px 9px;" oninput="autoCheckFund('${esc(f.fundId)}', this.value)" />
+      </div>`;
+    }).join('');
+  }
+
+  function autoCheckFund(fid, val) {
+    const chk = document.querySelector(`.fund-chk[data-fid="${fid}"]`);
+    if (chk) chk.checked = Number(val || 0) > 0;
+    recalcCollectTotal();
+  }
+  function selectAdvanceMonths(cnt) {
+    document.querySelectorAll('.adv-chk').forEach((c, i) => c.checked = (cnt > 0 && i < cnt));
+    recalcCollectTotal();
+  }
+  function recalcCollectTotal() {
+    let tot = 0;
+    document.querySelectorAll('.month-chk:checked').forEach(c => tot += Number(c.dataset.amt || 0));
+    tot += Number(document.getElementById('colOldBalPay').value || 0);
+    document.querySelectorAll('.fund-chk:checked').forEach(c => {
+      const inp = document.querySelector(`.fund-amt-in[data-fid="${c.dataset.fid}"]`);
+      if (inp) tot += Number(inp.value || 0);
+    });
+    document.getElementById('colGrandTotal').textContent = '₹' + tot;
+  }
+
+  async function submitCollection() {
+    if (STATE.busy) return;
+    const months = []; document.querySelectorAll('.month-chk:checked').forEach(c => months.push({ ym: c.dataset.ym, amount: Number(c.dataset.amt) }));
+    const funds = []; document.querySelectorAll('.fund-chk:checked').forEach(c => {
+      const inp = document.querySelector(`.fund-amt-in[data-fid="${c.dataset.fid}"]`);
+      const amt = Number(inp ? inp.value : 0);
+      if (amt > 0) funds.push({ fundId: c.dataset.fid, amount: amt });
+    });
+    const oldBalancePay = Number(document.getElementById('colOldBalPay').value || 0);
+    const receiptNo = document.getElementById('colReceiptNo').value.trim();
+    const date = document.getElementById('colDate').value;
+    const mode = document.getElementById('colMode').value;
+    const collectedBy = document.getElementById('colCollector').value.trim();
+    const note = STATE.isGuestCollect ? document.getElementById('colGuestName').value.trim() : document.getElementById('colNote').value.trim();
+
+    if (STATE.isGuestCollect && !note) return toast('സംഭാവന നൽകുന്നയാളുടെ പേര് നൽകുക.');
+    if (months.length === 0 && funds.length === 0 && oldBalancePay <= 0) return toast('കുറഞ്ഞത് ഒരു ഇനമെങ്കിലും തിരഞ്ഞെടുക്കുക.');
+    if (!receiptNo) return toast('രസീത് നമ്പർ നൽകുക.');
+
+    STATE.busy = true;
+    try {
+      const res = await apiCall('collectPayment', {
+        memberId: STATE.isGuestCollect ? 'GUEST' : STATE.selectedCollectLedger.member.memberId,
+        receiptNo, date, months, funds, oldBalancePay, mode, collectedBy, note
+      }, 'രസീത് സേവ് ചെയ്യുന്നു...');
+      document.getElementById('collectWorkArea').classList.add('hidden');
+      STATE.lastReceipt = res.receipt;
+      openReceiptModal(res.receipt, false);
+      refreshAdminData(true);
+    } catch (e) {} finally { STATE.busy = false; }
+  }
+
+  /* ==================== RECEIPT MODAL ==================== */
+  function openSavedReceipt(recNo) {
+    const r = STATE.receiptMap.get(recNo); if (!r) return;
+    const m = STATE.memberMap.get(r.memberId);
+    const obj = {
+      receiptNo: r.receiptNo, date: r.date, memberId: r.memberId, memberName: r.memberName,
+      relationName: r.relationName, houseName: r.houseName, wardArea: r.wardArea, mobile: r.mobile,
+      months: r.months || [], funds: r.funds || [], oldBalancePay: r.oldBalancePaid || 0,
+      totalAmount: r.total, mode: r.mode, collectedBy: r.collectedBy, collectedRole: r.collectedRole,
+      remainingPending: m ? m.totalPending : 0
+    };
+    STATE.lastReceipt = obj;
+    openReceiptModal(obj, false);
+  }
+
+  function openPublicReceipt(recNo) {
+    const d = STATE.lastMemberLedger; if (!d) return;
+    const r = (d.recentReceipts || []).find(x => x.receiptNo === recNo); if (!r) return;
+    const m = d.member;
+    const obj = {
+      receiptNo: r.receiptNo, date: r.date, memberId: m.memberId, memberName: m.memberName,
+      relationName: m.relationName, houseName: m.houseName, wardArea: m.wardArea, mobile: m.mobile,
+      displayItems: r.items.map(it => /^\d{4}-\d{2}$/.test(it) ? formatYM(it) : it).join(', '),
+      totalAmount: r.total, mode: r.mode, collectedBy: r.collectedBy, collectedRole: r.collectedRole,
+      remainingPending: d.totalPending, receiptSignature: d.receiptSignature || ''
+    };
+    STATE.lastReceipt = obj;
+    openReceiptModal(obj, true);
+  }
+
+  function openReceiptModal(r, isPublic) {
+    const s = (STATE.adminData && STATE.adminData.settings) || (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    const lg = document.getElementById('rcLogo');
+    if (s.logo) { lg.src = s.logo; lg.style.display = 'inline-block'; } else lg.style.display = 'none';
+    document.getElementById('rcTitle').textContent = s.mahalluName || 'മഹല്ല് കമ്മിറ്റി';
+    document.getElementById('rcSub').textContent = [s.place, s.regNo ? 'രജി. ' + s.regNo : '', s.officePhone ? 'ഫോൺ: ' + s.officePhone : ''].filter(Boolean).join(' | ');
+    document.getElementById('rcNo').textContent = r.receiptNo;
+    document.getElementById('rcDate').textContent = r.date;
+    document.getElementById('rcMember').textContent = `${r.memberName}${r.relationName ? ' (' + r.relationName + ')' : ''} [${r.memberId}]`;
+    const hTxt = [r.houseName, r.wardArea].filter(Boolean).join(' | ');
+    document.getElementById('rcHouseRow').classList.toggle('hidden', !hTxt);
+    document.getElementById('rcHouse').textContent = hTxt;
+    const itemsTxt = r.displayItems || [
+      ...(r.months || []).map(formatYM),
+      ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePay] : []),
+      ...(r.funds || []).map(f => f.fundName + ' (₹' + f.amount + ')')
+    ].join(', ');
+    document.getElementById('rcItems').textContent = itemsTxt || '-';
+    document.getElementById('rcModeCol').textContent = `${r.mode || 'Cash'} | ${r.collectedBy || 'Admin'}${r.collectedRole ? ' (' + r.collectedRole + ')' : ''}`;
+    document.getElementById('rcTotal').textContent = '₹' + r.totalAmount;
+    document.getElementById('rcRemRow').classList.toggle('hidden', r.memberId === 'GUEST');
+    document.getElementById('rcRem').textContent = r.remainingPending > 0 ? '₹' + r.remainingPending : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
+    document.getElementById('rcFoot').textContent = s.footer || '';
+    document.getElementById('rcWaBtn').classList.toggle('hidden', !!isPublic);
+
+    const qb = document.getElementById('rcQrBox'), qWrap = document.getElementById('rcQrWrap'), qCap = document.getElementById('rcQrCap');
+    qb.innerHTML = '';
+    if ((s.receiptQrMode || 'verify') === 'none' || typeof QRCode === 'undefined') qWrap.style.display = 'none';
+    else {
+      qWrap.style.display = 'block';
+      const txt = (s.receiptQrMode === 'upi' && s.upiId)
+        ? `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.mahalluName || 'Mahallu')}&cu=INR`
+        : `REC:${r.receiptNo}|ID:${r.memberId}|DATE:${r.date}|PAID:Rs.${r.totalAmount}`;
+      new QRCode(qb, { text: txt, width: 72, height: 72, correctLevel: QRCode.CorrectLevel.M });
+      qCap.textContent = s.receiptQrMode === 'upi' ? ('UPI: ' + s.upiId) : 'വെരിഫൈഡ് QR';
+    }
+    const si = document.getElementById('rcSignImg');
+    const sigSrc = isPublic ? (r.receiptSignature || '') : (s.signature || '');
+    if (sigSrc) { si.src = sigSrc; si.style.display = 'block'; } else si.style.display = 'none';
+    document.getElementById('rcSignLbl').textContent = s.signLabel || 'സെക്രട്ടറി / ട്രഷറർ';
+    openModal('receiptModal');
+  }
+
+  async function makeReceiptBlob() {
+    const c = await html2canvas(document.getElementById('receiptCanvasArea'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    return await new Promise(res => c.toBlob(res, 'image/png'));
+  }
+  async function downloadReceiptImg() {
+    try { showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const b = await makeReceiptBlob(); hideLoader(); triggerBlobDownload(b, `Receipt_${STATE.lastReceipt.receiptNo}.png`); toast('രസീത് ഇമേജ് ഡൗൺലോഡ് ചെയ്തു.'); }
+    catch (e) { hideLoader(); }
+  }
+  async function shareReceiptImg() {
+    try {
+      showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const b = await makeReceiptBlob(); hideLoader();
+      const f = new File([b], `Receipt_${STATE.lastReceipt.receiptNo}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'രസീത് #' + STATE.lastReceipt.receiptNo });
+      else { triggerBlobDownload(b, `Receipt_${STATE.lastReceipt.receiptNo}.png`); toast('രസീത് ഇമേജ് ഡൗൺലോഡ് ചെയ്തു.'); }
+    } catch (e) { hideLoader(); }
+  }
+  async function shareReceiptToMemberWA() {
+    const r = STATE.lastReceipt; if (!r) return;
+    const mob = String(r.mobile || '').replace(/\D/g, '').slice(-10);
+    if (mob.length !== 10) return shareReceiptImg();
+    try {
+      showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const b = await makeReceiptBlob(); hideLoader();
+      triggerBlobDownload(b, `Receipt_${r.receiptNo}.png`);
+      try { if (navigator.clipboard && window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); } catch (e) {}
+      toast('രസീത് ഇമേജ് ഫോണിൽ സേവ് ചെയ്തു! വാട്സ്ആപ്പ് ചാറ്റ് തുറക്കുന്നു...');
+      setTimeout(() => openWA(`https://wa.me/91${mob}`), 350);
+    } catch (e) { hideLoader(); }
+  }
+
+  /* ==================== SPECIAL FUNDS TAB ==================== */
+  function renderFundsTable() {
+    const list = STATE.adminData.funds || [];
+    const canDel = STATE.adminData.currentAdmin.perms.canDelete;
+    let html = '<table><thead><tr><th>ID</th><th>പിരിവിന്റെ പേര്</th><th>രീതി & തുക</th><th>ആകെ പിരിവ്</th><th>അടച്ചവർ / ബാക്കി</th><th>ഓർമ്മപ്പെടുത്തൽ</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+    if (list.length === 0) html += '<tr><td colspan="8">പ്രത്യേക പിരിവുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</td></tr>';
+    else list.forEach(f => {
+      html += `<tr><td><b>${esc(f.fundId)}</b></td><td><b>${esc(f.fundName)}</b>${f.dueDate ? `<br><span style="font-size:0.72rem;color:var(--muted)">അവസാന തീയതി: ${esc(f.dueDate)}</span>` : ''}</td><td>${f.fundType === 'FIXED_ALL' ? 'നിശ്ചിതം: ₹' + f.targetAmount : 'ഇഷ്ടമുള്ള തുക'}</td><td><b style="color:var(--primary);">₹${f.totalCollected}</b></td><td>${f.paidMembersCount} പേർ${f.fundType === 'FIXED_ALL' ? ` / <span style="color:var(--danger)">ബാക്കി ${f.pendingMembersCount} (₹${f.totalPending})</span>` : ''}</td><td><span class="badge ${f.remindEnabled?'badge-green':'badge-gray'}">${f.remindEnabled?'ON':'OFF'}</span></td><td><span class="badge ${f.status==='Active'?'badge-green':'badge-gray'}">${esc(f.status)}</span></td><td class="btn-row"><button type="button" class="btn btn-secondary btn-sm" onclick="openFundModal('${esc(f.fundId)}')">എഡിറ്റ്</button><button type="button" class="btn btn-outline btn-sm" onclick="openFundReport('${esc(f.fundId)}')">📑 റിപ്പോർട്ട്</button>${f.remindEnabled ? `<button type="button" class="btn btn-wa btn-sm" onclick="startBulkQueue('FUND:${esc(f.fundId)}', '')">💬 WA</button>` : ''}${canDel ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeFund('${esc(f.fundId)}')">🗑️</button>` : ''}</td></tr>`;
+    });
+    document.getElementById('fundsListWrap').innerHTML = html + '</tbody></table>';
+  }
+  function onFundTypeChange() {
+    const t = document.getElementById('fmType').value;
+    document.getElementById('fmAmtBox').classList.toggle('hidden', t !== 'FIXED_ALL');
+  }
+  function openFundModal(fid) {
+    if (!fid) {
+      document.getElementById('fmTitle').textContent = 'പുതിയ പ്രത്യേക പിരിവ്'; document.getElementById('fmIsNew').value = '1'; document.getElementById('fmId').value = '';
+      document.getElementById('fmName').value = ''; document.getElementById('fmType').value = 'FIXED_ALL'; document.getElementById('fmAmount').value = '500';
+      document.getElementById('fmDue').value = ''; document.getElementById('fmStatus').value = 'Active'; document.getElementById('fmRemind').checked = true; document.getElementById('fmDesc').value = '';
+    } else {
+      const f = STATE.fundMap.get(fid); if (!f) return;
+      document.getElementById('fmTitle').textContent = 'പ്രത്യേക പിരിവ് എഡിറ്റ് (' + fid + ')'; document.getElementById('fmIsNew').value = '0'; document.getElementById('fmId').value = fid;
+      document.getElementById('fmName').value = f.fundName; document.getElementById('fmType').value = f.fundType; document.getElementById('fmAmount').value = f.targetAmount;
+      document.getElementById('fmDue').value = f.dueDate || ''; document.getElementById('fmStatus').value = f.status; document.getElementById('fmRemind').checked = !!f.remindEnabled; document.getElementById('fmDesc').value = f.description || '';
+    }
+    onFundTypeChange(); openModal('fundModal');
+  }
+  async function submitFundForm() {
+    try {
+      const res = await apiCall('saveFund', {
+        isNew: document.getElementById('fmIsNew').value === '1',
+        fundId: document.getElementById('fmId').value,
+        fundName: document.getElementById('fmName').value.trim(),
+        fundType: document.getElementById('fmType').value,
+        targetAmount: Number(document.getElementById('fmAmount').value || 0),
+        dueDate: document.getElementById('fmDue').value,
+        remindEnabled: document.getElementById('fmRemind').checked,
+        status: document.getElementById('fmStatus').value,
+        description: document.getElementById('fmDesc').value.trim()
+      }, 'സേവ് ചെയ്യുന്നു...');
+      closeModal('fundModal'); toast(res.message); await refreshAdminData();
+    } catch (e) {}
+  }
+  async function removeFund(fid) {
+    if (!confirm('ഈ പ്രത്യേക പിരിവ് ഒഴിവാക്കണമോ?')) return;
+    try { const res = await apiCall('deleteFund', { fundId: fid, forceDelete: false }, 'ഒഴിവാക്കുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+  function openFundReport(fid) {
+    activateAdminTabByKey('reports');
+    document.getElementById('repPeriod').value = 'all';
+    onRepPeriodChange();
+    document.getElementById('repCategory').value = 'FUND:' + fid;
+    renderCollectionReport();
+  }
+
+  /* ==================== ANNOUNCEMENTS TAB ==================== */
+  function renderAdminNotices() {
+    const list = STATE.adminData.notices || [];
+    const wrap = document.getElementById('adminNoticesList');
+    if (list.length === 0) { wrap.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">അറിയിപ്പുകൾ ഇതുവരെ പോസ്റ്റ് ചെയ്തിട്ടില്ല.</div>'; return; }
+    wrap.innerHTML = list.map(n => `
+      <div class="notice-card ${n.priority === 'URGENT' ? 'urgent' : ''}" style="opacity:${n.status==='Active'?1:0.6};">
+        <div class="notice-head">
+          <div class="notice-title">${n.priority === 'URGENT' ? '🚨 ' : '📢 '}${esc(n.title)} <span class="badge badge-blue">${esc(n.target)}</span> <span class="badge ${n.status==='Active'?'badge-green':'badge-gray'}">${esc(n.status)}</span></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-wa btn-sm" onclick="shareNoticeWA('${esc(n.noticeId)}')">💬 WA ഷെയർ</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openEditNoticeModal('${esc(n.noticeId)}')">എഡിറ്റ്</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeNotice('${esc(n.noticeId)}')">🗑️</button>
+          </div>
+        </div>
+        <div class="notice-body">${esc(n.message)}</div>
+        <div class="notice-meta">തീയതി: ${esc(n.date)} ${n.expiryDate ? '• അവസാനം: ' + esc(n.expiryDate) : ''} • ${esc(n.postedBy || '')}</div>
+      </div>`).join('');
+  }
+  function openEditNoticeModal(nid) {
+    const tSel = document.getElementById('nmTarget');
+    tSel.innerHTML = '<option value="PUBLIC">എല്ലാവർക്കും (ആപ്പ് തുറക്കുമ്പോൾ തന്നെ)</option><option value="MEMBERS">ലോഗിൻ ചെയ്ത മെമ്പർമാർക്ക് മാത്രം</option>' +
+      (STATE.adminData.wards || []).map(w => `<option value="WARD:${esc(w)}">പ്രത്യേക വാർഡ്: ${esc(w)}</option>`).join('');
+    if (!nid) {
+      document.getElementById('nmTitle').textContent = 'പുതിയ മഹല്ല് അറിയിപ്പ്'; document.getElementById('nmIsNew').value = '1'; document.getElementById('nmId').value = '';
+      document.getElementById('nmHead').value = ''; document.getElementById('nmBody').value = ''; tSel.value = 'PUBLIC';
+      document.getElementById('nmPrio').value = 'NORMAL'; document.getElementById('nmExp').value = ''; document.getElementById('nmStatus').value = 'Active';
+    } else {
+      const n = (STATE.adminData.notices || []).find(x => x.noticeId === nid); if (!n) return;
+      document.getElementById('nmTitle').textContent = 'അറിയിപ്പ് എഡിറ്റ്'; document.getElementById('nmIsNew').value = '0'; document.getElementById('nmId').value = nid;
+      document.getElementById('nmHead').value = n.title; document.getElementById('nmBody').value = n.message; tSel.value = n.target || 'PUBLIC';
+      document.getElementById('nmPrio').value = n.priority; document.getElementById('nmExp').value = n.expiryDate || ''; document.getElementById('nmStatus').value = n.status;
+    }
+    openModal('noticeEditModal');
+  }
+  async function submitNoticeForm() {
+    try {
+      const res = await apiCall('saveAnnouncement', {
+        isNew: document.getElementById('nmIsNew').value === '1',
+        noticeId: document.getElementById('nmId').value,
+        title: document.getElementById('nmHead').value.trim(),
+        message: document.getElementById('nmBody').value.trim(),
+        target: document.getElementById('nmTarget').value,
+        priority: document.getElementById('nmPrio').value,
+        expiryDate: document.getElementById('nmExp').value,
+        status: document.getElementById('nmStatus').value
+      }, 'പ്രസിദ്ധീകരിക്കുന്നു...');
+      closeModal('noticeEditModal'); toast(res.message); await refreshAdminData();
+    } catch (e) {}
+  }
+  async function removeNotice(nid) {
+    if (!confirm('ഈ അറിയിപ്പ് നീക്കം ചെയ്യണമോ?')) return;
+    try { const res = await apiCall('deleteAnnouncement', { noticeId: nid }, 'നീക്കം ചെയ്യുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+  function shareNoticeWA(nid) {
+    const n = (STATE.adminData.notices || []).find(x => x.noticeId === nid); if (!n) return;
+    const s = STATE.adminData.settings;
+    const msg = `${n.priority==='URGENT'?'🚨 *പ്രധാന അറിയിപ്പ്*':'📢 *മഹല്ല് അറിയിപ്പ്*'}\n*${s.mahalluName}*\n\n*${n.title}*\n${n.message}` + (s.publicSiteUrl ? `\n\n🌐 ആപ്പ് ലിങ്ക്: ${s.publicSiteUrl}` : '');
+    openWA('https://wa.me/?text=' + encodeURIComponent(msg));
+  }
+
+  /* ==================== REMINDERS (MONTHLY + PIN + SPECIAL FUNDS) ==================== */
+  function renderReminderTab() {
+    const d = STATE.adminData; if (!d) return;
+    const s = d.settings;
+    const gBox = document.getElementById('groupRemMsg');
+    if (!gBox.value.trim()) {
+      gBox.value = s.groupReminderTemplate || `അസ്സലാമു അലൈക്കും,\n\n*${s.mahalluName}* — *${formatYM(d.currentYM)}* മാസത്തെ മാസവരി കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.` + (s.publicSiteUrl ? `\n\nഓൺലൈൻ പരിശോധന: ${s.publicSiteUrl}` : '');
+    }
+    const remFunds = (d.funds || []).filter(f => f.status === 'Active' && f.remindEnabled);
+
+    const audSel = document.getElementById('remAudience');
+    const prevAud = audSel.value;
+    audSel.innerHTML = '<option value="pending">മാസവരി കുടിശ്ശികയുള്ളവർ</option><option value="all">എല്ലാ സജീവ മെമ്പർമാരും (മാസവരി)</option><option value="pin">രഹസ്യ PIN വിതരണം</option>' +
+      remFunds.map(f => `<option value="FUND:${esc(f.fundId)}">🎁 ${esc(f.fundName)} (ഓർമ്മപ്പെടുത്തൽ)</option>`).join('');
+    if (prevAud) audSel.value = prevAud;
+
+    const grid = document.getElementById('bulkWaBtnGrid');
+    let btns = `
+      <button type="button" class="bulk-wa-btn monthly" onclick="startBulkQueue('all','remWardFilter')">📢 എല്ലാവർക്കും മാസവരി ഓർമ്മപ്പെടുത്തൽ</button>
+      <button type="button" class="bulk-wa-btn due" onclick="startBulkQueue('pending','remWardFilter')">⚠️ മാസവരി കുടിശ്ശികയുള്ളവർക്ക്</button>
+      <button type="button" class="bulk-wa-btn pin" onclick="startBulkQueue('pin','remWardFilter')">🔑 എല്ലാവർക്കും രഹസ്യ PIN അയക്കുക</button>`;
+    remFunds.forEach(f => {
+      btns += `<button type="button" class="bulk-wa-btn fund" onclick="startBulkQueue('FUND:${esc(f.fundId)}','remWardFilter')">🎁 ${esc(f.fundName)} ഓർമ്മപ്പെടുത്തൽ</button>`;
+    });
+    grid.innerHTML = btns;
+    renderReminderList();
+  }
+
+  function getEligibleForReminder(mode, ward, q) {
+    q = (q || '').toLowerCase();
+    return (STATE.adminData.members || []).filter(m => {
+      if (m.status !== 'Active') return false;
+      if (ward && m.wardArea !== ward) return false;
+      if (q && !m._q.includes(q)) return false;
+      if (mode === 'pending') return m.monthlyPendingTotal > 0;
+      if (mode === 'all') return m.monthlyRate > 0;
+      if (mode === 'pin') return !!m.memberPin && m.mobile.length === 10;
+      if (mode.startsWith('FUND:')) {
+        const fid = mode.slice(5);
+        const f = STATE.fundMap.get(fid);
+        if (!f) return false;
+        const fs = (m.fundStatuses || []).find(x => x.fundId === fid);
+        if (f.fundType === 'FIXED_ALL') return fs ? fs.remainingAmount > 0 : true;
+        return !fs || fs.paidAmount === 0;
+      }
+      return true;
+    });
+  }
+
+  function buildRemMessage(m, mode) {
+    const s = STATE.adminData.settings;
+    const link = s.publicSiteUrl ? `\nഓൺലൈൻ പരിശോധന: ${s.publicSiteUrl}` : '';
+    if (mode === 'pin') {
+      return `അസ്സലാമു അലൈക്കും *${m.memberName}* (${m.houseName || m.memberId}),\n\n*${s.mahalluName}* ഓൺലൈൻ ആപ്പിൽ ലോഗിൻ ചെയ്യാനുള്ള നിങ്ങളുടെ വിവരങ്ങൾ:\n📱 മൊബൈൽ: *${m.mobile}*\n🆔 Member ID: *${m.memberId}*\n🔑 രഹസ്യ PIN: *${m.memberPin}*${link}\n\n_(ഈ PIN മറ്റുള്ളവർക്ക് ഷെയർ ചെയ്യാതിരിക്കുക.)_`;
+    }
+    if (mode.startsWith('FUND:')) {
+      const fid = mode.slice(5), f = STATE.fundMap.get(fid);
+      const fs = (m.fundStatuses || []).find(x => x.fundId === fid);
+      const amtLine = (f && f.fundType === 'FIXED_ALL') ? `അടയ്ക്കാനുള്ള ബാക്കി: *₹${fs ? fs.remainingAmount : f.targetAmount}*` : 'നിങ്ങളുടെ ഉദാരമായ സഹകരണം അഭ്യർത്ഥിക്കുന്നു.';
+      return `അസ്സലാമു അലൈക്കും *${m.memberName}* (${m.memberId}),\n\n*${s.mahalluName}* — *${f ? f.fundName : fid}* പ്രത്യേക പിരിവിലേക്ക് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\n${amtLine}${f && f.dueDate ? '\nഅവസാന തീയതി: ' + f.dueDate : ''}${link}`;
+    }
+    if (mode === 'pending') {
+      const mTxt = (m.pendingMonths || []).map(formatYM).join(', ');
+      return `അസ്സലാമു അലൈക്കും *${m.memberName}* (${m.memberId}),\n\n*${s.mahalluName}* മാസവരിയിൽ താങ്കളുടെ *₹${m.monthlyPendingTotal}* കുടിശ്ശിക ബാക്കിയുണ്ട്.\nവിവരം: ${m.oldBalanceRemaining > 0 ? 'മുൻകുടിശ്ശിക ₹' + m.oldBalanceRemaining + (mTxt ? ' + ' : '') : ''}${mTxt}${link}\n\n_(ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ അവഗണിക്കുക.)_`;
+    }
+    return `അസ്സലാമു അലൈക്കും *${m.memberName}* (${m.memberId}),\n\n*${s.mahalluName}* — *${formatYM(STATE.adminData.currentYM)}* മാസത്തെ മാസവരി (*₹${m.monthlyRate}*) കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\nആകെ കുടിശ്ശിക: ₹${m.totalPending}${link}`;
+  }
+
+  function renderReminderList() {
+    const mode = document.getElementById('remAudience').value;
+    const ward = document.getElementById('remWardFilter').value;
+    const q = document.getElementById('remSearch').value.trim();
+    const list = getEligibleForReminder(mode, ward, q);
+    if (!STATE.sentMap[mode]) STATE.sentMap[mode] = new Set();
+    const sent = STATE.sentMap[mode];
+    let html = `<div style="font-size:0.8rem;color:var(--muted);margin-bottom:7px;">ആകെ: <b>${list.length}</b> പേർ • അയച്ചത്: <b>${list.filter(m => sent.has(m.memberId)).length}</b></div><table><thead><tr><th>മെമ്പർ & വീട്ടുപേര്</th><th>വാർഡ്</th><th>തുക</th><th>വാട്സ്ആപ്പ്</th></tr></thead><tbody>`;
+    if (list.length === 0) html += '<tr><td colspan="4">പട്ടിക ശൂന്യമാണ്.</td></tr>';
+    else list.slice(0, 100).forEach(m => {
+      const isSent = sent.has(m.memberId);
+      const amtVal = mode === 'pending' ? '₹' + m.monthlyPendingTotal : mode === 'pin' ? ('PIN: ' + m.memberPin) : mode.startsWith('FUND:') ? (() => { const fs = (m.fundStatuses || []).find(x => x.fundId === mode.slice(5)); return fs && fs.remainingAmount > 0 ? '₹' + fs.remainingAmount : '-'; })() : '₹' + m.monthlyRate;
+      html += `<tr><td><b>${esc(m.memberName)}</b> (${esc(m.memberId)})<br><span style="font-size:0.74rem;color:var(--muted)">🏠 ${esc(m.houseName||'-')} • 📱 ${esc(m.mobile||'നമ്പർ ഇല്ല')}</span></td><td>${esc(m.wardArea||'-')}</td><td><b>${esc(amtVal)}</b></td><td>${m.mobile.length===10 ? `<button type="button" class="btn ${isSent?'btn-secondary':'btn-wa'} btn-sm" onclick="sendSingleRem('${esc(m.memberId)}','${esc(mode)}')">${isSent?'അയച്ചു ✓':'💬 അയക്കുക'}</button>` : '<span class="badge badge-red">നമ്പർ ഇല്ല</span>'}</td></tr>`;
+    });
+    document.getElementById('remListWrap').innerHTML = html + '</tbody></table>';
+  }
+  function sendSingleRem(mid, mode) {
+    const m = STATE.memberMap.get(mid); if (!m || m.mobile.length !== 10) return;
+    if (!STATE.sentMap[mode]) STATE.sentMap[mode] = new Set();
+    STATE.sentMap[mode].add(mid); renderReminderList();
+    openWA(`https://wa.me/91${m.mobile}?text=${encodeURIComponent(buildRemMessage(m, mode))}`);
+  }
+  function sendQuickDueWA(mid) { sendSingleRem(mid, 'pending'); }
+  function clearSentTicks() { STATE.sentMap = {}; renderReminderList(); toast('അയച്ചു ടിക്ക് മായ്ച്ചു.'); }
+  function copyGroupRem() { navigator.clipboard.writeText(document.getElementById('groupRemMsg').value).then(() => toast('കോപ്പി ചെയ്തു!')); }
+  function shareGroupRemWA() { openWA('https://wa.me/?text=' + encodeURIComponent(document.getElementById('groupRemMsg').value)); }
+  async function saveTemplatesCloud() {
+    try { const res = await apiCall('saveSettings', { groupReminderTemplate: document.getElementById('groupRemMsg').value }, 'സേവ് ചെയ്യുന്നു...'); toast(res.message); } catch (e) {}
+  }
+
+  function startBulkQueue(mode, wardSelId) {
+    const w = wardSelId && document.getElementById(wardSelId) ? document.getElementById(wardSelId).value : '';
+    const elig = getEligibleForReminder(mode, w, '').filter(m => m.mobile.length === 10);
+    if (elig.length === 0) return toast('വാട്സ്ആപ്പ് നമ്പർ ഉള്ള മെമ്പർമാർ ഈ ലിസ്റ്റിൽ ഇല്ല.');
+    if (!STATE.sentMap[mode]) STATE.sentMap[mode] = new Set();
+    let q = elig.filter(m => !STATE.sentMap[mode].has(m.memberId));
+    if (q.length === 0) { if (!confirm('എല്ലാവർക്കും അയച്ചുകഴിഞ്ഞു. വീണ്ടും അയക്കണമോ?')) return; STATE.sentMap[mode].clear(); q = elig; }
+    STATE.bulkQueue = { active: true, mode, ids: q.map(m => m.memberId), idx: 0, sent: 0, skipped: 0, awaiting: false };
+    document.getElementById('bqTitle').textContent = '⚡ വാട്സ്ആപ്പ് ക്യൂ (' + q.length + ' പേർ)';
+    renderBulkStep(); openModal('bulkQueueModal'); sendCurrentBulkItem();
+  }
+  function renderBulkStep() {
+    const q = STATE.bulkQueue; if (!q.active) return;
+    const tot = q.ids.length;
+    document.getElementById('bqProgTxt').textContent = `${q.idx} / ${tot} പൂർത്തിയായി`;
+    document.getElementById('bqRemBadge').textContent = `ബാക്കി: ${Math.max(0, tot - q.idx)}`;
+    document.getElementById('bqFill').style.width = (tot ? Math.round((q.idx / tot) * 100) : 100) + '%';
+    if (q.idx >= tot) {
+      document.getElementById('bqActive').classList.add('hidden');
+      document.getElementById('bqDone').classList.remove('hidden');
+      document.getElementById('bqDoneTxt').textContent = `${q.sent} പേർക്ക് അയച്ചു!`;
+      return;
+    }
+    document.getElementById('bqActive').classList.remove('hidden');
+    document.getElementById('bqDone').classList.add('hidden');
+    const m = STATE.memberMap.get(q.ids[q.idx]);
+    document.getElementById('bqName').textContent = `${q.idx + 1}. ${m.memberName} (${m.memberId})`;
+    document.getElementById('bqMeta').textContent = `🏠 ${m.houseName || '-'} • 📱 ${m.mobile}`;
+    document.getElementById('bqMsg').textContent = buildRemMessage(m, q.mode);
+  }
+  function sendCurrentBulkItem() {
+    const q = STATE.bulkQueue; if (!q.active || q.idx >= q.ids.length) return;
+    const m = STATE.memberMap.get(q.ids[q.idx]);
+    if (!STATE.sentMap[q.mode]) STATE.sentMap[q.mode] = new Set();
+    STATE.sentMap[q.mode].add(m.memberId);
+    q.sent++; q.idx++; q.awaiting = true;
+    renderBulkStep();
+    openWA(`https://wa.me/91${m.mobile}?text=${encodeURIComponent(buildRemMessage(m, q.mode))}`);
+  }
+  function skipCurrentBulkItem() { STATE.bulkQueue.skipped++; STATE.bulkQueue.idx++; renderBulkStep(); }
+  function stopBulkQueue() { STATE.bulkQueue.active = false; closeModal('bulkQueueModal'); renderReminderList(); }
+
+  /* ==================== REPORTS TAB ==================== */
+  function onRepPeriodChange() {
+    const p = document.getElementById('repPeriod').value;
+    document.getElementById('repMonthBox').classList.toggle('hidden', p !== 'month');
+    document.getElementById('repYearBox').classList.toggle('hidden', p !== 'year');
+    document.getElementById('repFromBox').classList.toggle('hidden', p !== 'custom');
+    document.getElementById('repToBox').classList.toggle('hidden', p !== 'custom');
+    renderCollectionReport();
+  }
+  function renderCollectionReport() {
+    const d = STATE.adminData; if (!d) return;
+    const p = document.getElementById('repPeriod').value, mV = document.getElementById('repMonth').value, yV = document.getElementById('repYear').value;
+    const fV = document.getElementById('repFrom').value, tV = document.getElementById('repTo').value;
+    const w = document.getElementById('repWard').value, md = document.getElementById('repMode').value, cat = document.getElementById('repCategory').value;
+
+    const rows = [];
+    (d.allReceipts || []).forEach(r => {
+      if (p === 'month' && mV && !(r.date || '').startsWith(mV)) return;
+      if (p === 'year' && yV && !(r.date || '').startsWith(String(yV))) return;
+      if (p === 'custom' && ((fV && r.date < fV) || (tV && r.date > tV))) return;
+      if (w && r.wardArea !== w) return;
+      if (md && r.mode !== md) return;
+
+      let amt = r.total;
+      let itemsDesc = [...(r.months || []).map(formatYM), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : []), ...(r.funds || []).map(f => f.fundName + ' ₹' + f.amount)].join(', ');
+      if (cat === 'MONTHLY') {
+        if (!r.months || r.months.length === 0) return;
+        const fundSum = (r.funds || []).reduce((a, f) => a + f.amount, 0);
+        amt = r.total - fundSum - (r.oldBalancePaid || 0);
+        itemsDesc = r.months.map(formatYM).join(', ');
+      } else if (cat === 'OLD_BALANCE') {
+        if (!(r.oldBalancePaid > 0)) return;
+        amt = r.oldBalancePaid; itemsDesc = 'മുൻകുടിശ്ശിക';
+      } else if (cat === 'ALL_FUNDS') {
+        if (!r.funds || r.funds.length === 0) return;
+        amt = r.funds.reduce((a, f) => a + f.amount, 0);
+        itemsDesc = r.funds.map(f => f.fundName + ' ₹' + f.amount).join(', ');
+      } else if (cat.startsWith('FUND:')) {
+        const fid = cat.slice(5);
+        const matchF = (r.funds || []).filter(f => f.fundId === fid);
+        if (matchF.length === 0) return;
+        amt = matchF.reduce((a, f) => a + f.amount, 0);
+        itemsDesc = matchF.map(f => f.fundName + ' ₹' + f.amount).join(', ');
+      }
+      rows.push({ ...r, filteredAmt: amt, filteredDesc: itemsDesc });
+    });
+
+    STATE.filteredRepRows = rows;
+    let tot = 0, cash = 0, upi = 0, bank = 0;
+    rows.forEach(r => { tot += r.filteredAmt; if (r.mode === 'Cash') cash += r.filteredAmt; else if (r.mode === 'GPay / UPI') upi += r.filteredAmt; else bank += r.filteredAmt; });
+    document.getElementById('repSumTotal').textContent = '₹' + tot;
+    document.getElementById('repSumModes').textContent = `Cash ₹${cash} | UPI ₹${upi} | Bank ₹${bank}`;
+    document.getElementById('repRecCount').textContent = rows.length;
+
+    document.getElementById('repTableWrap').innerHTML = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>മെമ്പർ & വീട്ടുപേര്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>' +
+      (rows.length === 0 ? '<tr><td colspan="7">രേഖകളില്ല.</td></tr>' : rows.slice(0, 120).map(r => `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.memberName)} (${esc(r.memberId)})<br><span style="font-size:0.72rem;color:var(--muted)">${esc(r.houseName||'')}</span></td><td style="font-size:0.76rem;">${esc(r.filteredDesc)}</td><td>${esc(r.mode)}</td><td><b>₹${r.filteredAmt}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openSavedReceipt('${esc(r.receiptNo)}')">🧾</button></td></tr>`).join('')) + '</tbody></table>';
+  }
+
+  function renderFundSummaryReport() {
+    const fs = STATE.adminData.funds || [];
+    document.getElementById('fundSummaryReportWrap').innerHTML = fs.length === 0 ? '<div style="font-size:0.82rem;color:var(--muted);">പ്രത്യേക പിരിവുകളില്ല.</div>' :
+      '<table><thead><tr><th>ഫണ്ട്</th><th>രീതി</th><th>ആകെ പിരിവ്</th><th>അടച്ചവർ</th><th>ബാക്കി കുടിശ്ശിക</th><th>സ്റ്റാറ്റസ്</th></tr></thead><tbody>' +
+      fs.map(f => `<tr><td><b>${esc(f.fundName)}</b></td><td>${f.fundType==='FIXED_ALL'?'നിശ്ചിതം ₹'+f.targetAmount:'സംഭാവന'}</td><td><b style="color:var(--primary);">₹${f.totalCollected}</b></td><td>${f.paidMembersCount} പേർ</td><td style="color:var(--danger);">${f.fundType==='FIXED_ALL'?('₹'+f.totalPending+' ('+f.pendingMembersCount+' പേർ)'):'-'}</td><td>${esc(f.status)}</td></tr>`).join('') + '</tbody></table>';
+  }
+
+  function filterReportMembers() {
+    const q = document.getElementById('repMemSearch').value.trim().toLowerCase(), box = document.getElementById('repMemResults');
+    if (!q) { box.innerHTML = ''; return; }
+    const hits = (STATE.adminData.members || []).filter(m => m._q.includes(q)).slice(0, 12);
+    box.innerHTML = hits.map(m => `<div onclick="loadRepMember('${esc(m.memberId)}')" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;background:#f9fafb;"><div><b>${esc(m.memberName)}</b> (${esc(m.memberId)}) • 🏠 ${esc(m.houseName||'-')}</div><div>ബാക്കി: ₹${m.totalPending}</div></div>`).join('');
+  }
+  async function loadRepMember(mid) {
+    document.getElementById('repMemResults').innerHTML = '';
+    try {
+      const res = await apiCall('getMemberLedger', { memberId: mid }, 'സ്റ്റേറ്റ്‌മെന്റ് എടുക്കുന്നു...');
+      const l = res.data; STATE.selectedReportLedger = l;
+      document.getElementById('repMemBox').classList.remove('hidden');
+      document.getElementById('rmName').textContent = `${l.member.memberName} (${l.member.memberId})`;
+      document.getElementById('rmSummary').innerHTML = `🏠 ${esc(l.member.houseName||'-')} | വാർഡ്: ${esc(l.member.wardArea||'-')} | അടച്ചത്: <b style="color:var(--primary)">₹${l.allTimePaidTotal}</b> | കുടിശ്ശിക: <b style="color:var(--danger)">₹${l.totalPending}</b>`;
+      document.getElementById('rmTableWrap').innerHTML = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>' +
+        (l.recentReceipts.length === 0 ? '<tr><td colspan="5">പെയ്മെന്റുകളില്ല.</td></tr>' : l.recentReceipts.map(r => `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.items.map(it=>/^\d{4}-\d{2}$/.test(it)?formatYM(it):it).join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`).join('')) + '</tbody></table>';
+    } catch (e) {}
+  }
+
+  /* ==================== MEMBERS DIRECTORY TAB ==================== */
+  function getFilteredSortedMembers() {
+    const st = document.getElementById('memStatusFilter').value;
+    const w = document.getElementById('memWardFilter').value;
+    const q = document.getElementById('memSearch').value.trim().toLowerCase();
+    const sortBy = document.getElementById('memSortBy').value;
+    const list = (STATE.adminData.members || []).filter(m => {
+      if (st === 'active' && m.status !== 'Active') return false;
+      if (st === 'archived' && m.status !== 'Archived') return false;
+      if (st === 'exempt' && m.status !== 'Exempt') return false;
+      if (st === 'no_mobile' && (m.status === 'Archived' || (m.mobile && m.mobile.length === 10))) return false;
+      if (w && m.wardArea !== w) return false;
+      if (q && !m._q.includes(q)) return false;
+      return true;
+    });
+    return sortMembersArray(list, sortBy);
+  }
+
+  function renderMembersList() {
+    const list = getFilteredSortedMembers();
+    const perms = STATE.adminData.currentAdmin.perms;
+    document.getElementById('membersCountLine').innerHTML = `ആകെ കാണിക്കുന്നത്: <b>${list.length}</b> മെമ്പർമാർ`;
+    const wrap = document.getElementById('membersListWrap');
+    if (list.length === 0) { wrap.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">മെമ്പർമാരെ കണ്ടെത്തിയില്ല.</div>'; return; }
+    wrap.innerHTML = list.slice(0, 100).map(m => {
+      const isArch = m.status === 'Archived';
+      return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:9px;background:${isArch?'#f9fafb':'#fff'};">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+          <div>
+            <b>${esc(m.memberName)}</b> <span class="badge badge-green">${esc(m.memberId)}</span>
+            ${m.memberPin ? `<span class="badge badge-blue">🔑 PIN: ${esc(m.memberPin)}</span>` : '<span class="badge badge-red">PIN ഇല്ല</span>'}
+            ${m.status !== 'Active' ? `<span class="badge badge-gray">${esc(m.status)}</span>` : ''}
+            <div style="font-size:0.79rem;color:#374151;margin-top:2px;">
+              ${m.relationName ? `👤 ${esc(m.relationName)} | ` : ''}🏠 <b>${esc(m.houseName || 'വീട്ടുപേര് ഇല്ല')}</b> | 📍 ${esc(m.wardArea || '-')}
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);">
+              📱 ${esc(m.mobile || 'നമ്പർ ഇല്ല')} | മാസവരി: <b>₹${m.monthlyRate}</b> | കുടിശ്ശിക: <b style="color:${m.totalPending>0?'var(--danger)':'var(--primary)'}">₹${m.totalPending}</b>
+            </div>
+          </div>
+          <div class="btn-row">
+            ${!isArch && m.mobile.length===10 && m.memberPin ? `<button type="button" class="btn btn-wa btn-sm" onclick="sendSingleRem('${esc(m.memberId)}','pin')">🔑 PIN</button>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" onclick="openMemRepTab('${esc(m.memberId)}')">📑 റിപ്പോർട്ട്</button>
+            ${perms.canManageMembers ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openMemberModal('${esc(m.memberId)}')">എഡിറ്റ്</button>` : ''}
+            ${perms.canManageMembers ? `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleArchMember('${esc(m.memberId)}', ${!isArch})">${isArch?'♻️ തിരിച്ചു':'📦 Archive'}</button>` : ''}
+            ${perms.canDelete ? `<button type="button" class="btn btn-danger btn-sm" onclick="delMember('${esc(m.memberId)}')">🗑️</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function openMemRepTab(mid) { activateAdminTabByKey('reports'); loadRepMember(mid); }
+  function fillRandomMemberPin() { document.getElementById('mmPin').value = String(Math.floor(1000 + Math.random() * 9000)); }
+  function openMemberModal(mid) {
+    if (!mid) {
+      document.getElementById('mmTitle').textContent = 'പുതിയ മെമ്പർ'; document.getElementById('mmIsNew').value = '1'; document.getElementById('mmOldId').value = '';
+      ['mmName','mmRel','mmHouse','mmWard','mmMob','mmId'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('mmFee').value = STATE.adminData.settings.uniformMonthlyFee || 100;
+      document.getElementById('mmOldBal').value = 0; document.getElementById('mmJoinM').value = STATE.adminData.currentYM;
+      document.getElementById('mmStatus').value = 'Active'; fillRandomMemberPin();
+    } else {
+      const m = STATE.memberMap.get(mid); if (!m) return;
+      document.getElementById('mmTitle').textContent = 'മെമ്പർ എഡിറ്റ് (' + mid + ')'; document.getElementById('mmIsNew').value = '0'; document.getElementById('mmOldId').value = mid;
+      document.getElementById('mmName').value = m.memberName; document.getElementById('mmRel').value = m.relationName;
+      document.getElementById('mmHouse').value = m.houseName; document.getElementById('mmWard').value = m.wardArea;
+      document.getElementById('mmMob').value = m.mobile; document.getElementById('mmId').value = m.memberId;
+      document.getElementById('mmFee').value = m.individualFee; document.getElementById('mmOldBal').value = m.oldBalance;
+      document.getElementById('mmJoinM').value = m.joinMonth || STATE.adminData.currentYM;
+      document.getElementById('mmStatus').value = m.status; document.getElementById('mmPin').value = m.memberPin || '';
+    }
+    openModal('memberModal');
+  }
+  async function submitMemberForm() {
+    try {
+      const res = await apiCall('saveMember', {
+        isNew: document.getElementById('mmIsNew').value === '1',
+        oldMemberId: document.getElementById('mmOldId').value,
+        memberId: document.getElementById('mmId').value.trim(),
+        memberName: document.getElementById('mmName').value.trim(),
+        relationName: document.getElementById('mmRel').value.trim(),
+        houseName: document.getElementById('mmHouse').value.trim(),
+        wardArea: document.getElementById('mmWard').value.trim(),
+        mobile: document.getElementById('mmMob').value.trim(),
+        monthlyFee: Number(document.getElementById('mmFee').value || 0),
+        oldBalance: Number(document.getElementById('mmOldBal').value || 0),
+        joinMonth: document.getElementById('mmJoinM').value,
+        status: document.getElementById('mmStatus').value,
+        memberPin: document.getElementById('mmPin').value.trim()
+      }, 'സേവ് ചെയ്യുന്നു...');
+      closeModal('memberModal'); toast(res.message); await refreshAdminData();
+    } catch (e) {}
+  }
+  async function toggleArchMember(mid, arch) {
+    if (!confirm(arch ? 'ഈ മെമ്പറെ Archive ചെയ്യണമോ?' : 'ഈ മെമ്പറെ തിരികെ സജീവമാക്കണമോ?')) return;
+    try { const res = await apiCall('archiveMember', { memberId: mid, archive: arch }, 'പുതുക്കുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+  async function delMember(mid) {
+    if (!confirm('മുന്നറിയിപ്പ്: മെമ്പർ ' + mid + ' എല്ലാ പെയ്മെന്റ് രേഖകളും സഹിതം സ്ഥിരമായി ഡിലീറ്റ് ചെയ്യണമോ?')) return;
+    try { const res = await apiCall('deleteMember', { memberId: mid, deleteAllData: true }, 'ഡിലീറ്റ് ചെയ്യുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+
+  /* ==================== SETTINGS, MULTI-ADMIN & CONTACTS EDITOR ==================== */
+  function renderSettingsTab() {
+    const d = STATE.adminData; if (!d) return;
+    const s = d.settings;
+    // Admins Table
+    document.getElementById('adminsListWrap').innerHTML = '<table><thead><tr><th>പേര്</th><th>പദവി (Role)</th><th>യൂസർനെയിം</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead><tbody>' +
+      (d.admins || []).map(a => `<tr><td><b>${esc(a.fullName)}</b>${a.mobile ? `<br><span style="font-size:0.72rem;color:var(--muted)">${esc(a.mobile)}</span>` : ''}</td><td><span class="badge badge-blue">${esc(a.role)}</span></td><td>${esc(a.username)}</td><td><span class="badge ${a.status==='Active'?'badge-green':'badge-red'}">${esc(a.status)}</span></td><td class="btn-row"><button type="button" class="btn btn-secondary btn-sm" onclick="openAdminAccountModal('${esc(a.adminId)}')">എഡിറ്റ്</button>${a.adminId !== d.currentAdmin.adminId ? `<button type="button" class="btn btn-danger btn-sm" onclick="delAdminAccount('${esc(a.adminId)}')">🗑️</button>` : ''}</td></tr>`).join('') + '</tbody></table>';
+
+    // Fee Mode
+    document.getElementById('setFeeMode').value = s.feeMode || 'INDIVIDUAL';
+    document.getElementById('setUniformFee').value = s.uniformMonthlyFee || 100;
+    onFeeModeChange();
+
+    // Office Contacts & Bearers
+    document.getElementById('setOffPhone').value = s.officePhone || '';
+    document.getElementById('setOffWa').value = s.officeWhatsapp || '';
+    document.getElementById('setOffEmail').value = s.officeEmail || '';
+    document.getElementById('setOffHours').value = s.officeHours || '';
+    document.getElementById('setOffAddr').value = s.officeAddress || '';
+    document.getElementById('setMapsUrl').value = s.mapsUrl || '';
+    const cWrap = document.getElementById('contactsEditorWrap'); cWrap.innerHTML = '';
+    const cs = (s.contacts && s.contacts.length) ? s.contacts : [{ role: 'പ്രസിഡന്റ്', name: '', phone: '', whatsapp: '' }, { role: 'സെക്രട്ടറി', name: '', phone: '', whatsapp: '' }, { role: 'ട്രഷറർ', name: '', phone: '', whatsapp: '' }];
+    cs.forEach(c => addContactRowUI(c));
+
+    // General Info
+    document.getElementById('setMahalluName').value = s.mahalluName || '';
+    document.getElementById('setPlace').value = s.place || '';
+    document.getElementById('setRegNo').value = s.regNo || '';
+    document.getElementById('setHdrTitle').value = s.ownHeaderTitle || '';
+    document.getElementById('setHdrSub').value = s.ownHeaderSubtitle || '';
+    document.getElementById('setPageFooter').value = s.ownPageFooter || '';
+    document.getElementById('setLastRec').value = s.lastReceiptNo || '';
+    document.getElementById('setRecFooter').value = s.footer || '';
+    document.getElementById('setSiteUrl').value = s.publicSiteUrl || '';
+    document.getElementById('setUpiId').value = s.upiId || '';
+    document.getElementById('setWards').value = s.wardsRaw || '';
+    document.getElementById('setQrMode').value = s.receiptQrMode || 'verify';
+    document.getElementById('setPubRecAllow').value = s.publicReceiptDownload ? 'ON' : 'OFF';
+    document.getElementById('setSignLabel').value = s.signLabel || '';
+    STATE.logoData = s.logo || ''; STATE.signData = s.signature || '';
+    const lp = document.getElementById('setLogoPrev'); lp.src = STATE.logoData; lp.style.display = STATE.logoData ? 'block' : 'none';
+    const sp = document.getElementById('setSignPrev'); sp.src = STATE.signData; sp.style.display = STATE.signData ? 'block' : 'none';
+
+    // Auto sync, Archive & Logs
+    document.getElementById('autoSyncBtn').textContent = s.autoSyncEnabled ? '⚡ ഓട്ടോ സിങ്ക്: ON' : '⚡ ഓട്ടോ സിങ്ക്: OFF';
+    const ai = d.archiveInfo || {};
+    document.getElementById('archYearSel').innerHTML = (ai.eligibleYears || []).length ? ai.eligibleYears.map(y => `<option value="${y}">${y} വർഷം ആർക്കൈവ്</option>`).join('') : '<option value="">കഴിഞ്ഞ വർഷങ്ങളില്ല</option>';
+    document.getElementById('archYearViewSel').innerHTML = (ai.archivedYears || []).length ? ai.archivedYears.map(y => `<option value="${y}">${y} ആർക്കൈവ്</option>`).join('') : '<option value="">ആർക്കൈവ് ഇല്ല</option>';
+    document.getElementById('archLogText').textContent = ai.archivedYearsLog ? ('✅ ആർക്കൈവ്: ' + ai.archivedYearsLog) : '';
+
+    document.getElementById('activityLogWrap').innerHTML = '<table><thead><tr><th>സമയം</th><th>അഡ്മിൻ</th><th>പ്രവർത്തനം</th><th>വിവരം</th></tr></thead><tbody>' +
+      (d.recentLogs || []).map(l => `<tr><td style="font-size:0.72rem;">${esc(l.ts)}</td><td>${esc(l.name)} (${esc(l.role)})</td><td><span class="badge badge-gray">${esc(l.action)}</span></td><td style="font-size:0.76rem;">${esc(l.details)}</td></tr>`).join('') + '</tbody></table>';
+  }
+
+  function onFeeModeChange() {
+    document.getElementById('uniformFeeBox').style.opacity = document.getElementById('setFeeMode').value === 'UNIFORM' ? '1' : '0.5';
+  }
+  function addContactRowUI(c = {}) {
+    const div = document.createElement('div');
+    div.className = 'contact-row-item';
+    div.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;margin-bottom:7px;align-items:center;';
+    div.innerHTML = `<input type="text" class="ct-role" placeholder="പദവി (പ്രസിഡന്റ്...)" value="${esc(c.role||'')}" /><input type="text" class="ct-name" placeholder="പേര്" value="${esc(c.name||'')}" /><input type="tel" class="ct-phone" placeholder="ഫോൺ / WA" value="${esc(c.phone||'')}" /><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>`;
+    document.getElementById('contactsEditorWrap').appendChild(div);
+  }
+  async function saveAllSettings() {
+    const contacts = [];
+    document.querySelectorAll('#contactsEditorWrap .contact-row-item').forEach(r => {
+      const role = r.querySelector('.ct-role').value.trim(), name = r.querySelector('.ct-name').value.trim(), phone = r.querySelector('.ct-phone').value.trim();
+      if (role || name || phone) contacts.push({ role, name, phone, whatsapp: phone });
+    });
+    try {
+      const res = await apiCall('saveSettings', {
+        mahalluName: document.getElementById('setMahalluName').value.trim(),
+        place: document.getElementById('setPlace').value.trim(),
+        regNo: document.getElementById('setRegNo').value.trim(),
+        headerTitle: document.getElementById('setHdrTitle').value.trim(),
+        headerSubtitle: document.getElementById('setHdrSub').value.trim(),
+        pageFooter: document.getElementById('setPageFooter').value.trim(),
+        lastReceiptNo: document.getElementById('setLastRec').value.trim(),
+        footer: document.getElementById('setRecFooter').value.trim(),
+        publicSiteUrl: document.getElementById('setSiteUrl').value.trim(),
+        upiId: document.getElementById('setUpiId').value.trim(),
+        wardsRaw: document.getElementById('setWards').value.trim(),
+        receiptQrMode: document.getElementById('setQrMode').value,
+        publicReceiptDownload: document.getElementById('setPubRecAllow').value === 'ON',
+        feeMode: document.getElementById('setFeeMode').value,
+        uniformMonthlyFee: Number(document.getElementById('setUniformFee').value || 0),
+        officePhone: document.getElementById('setOffPhone').value.trim(),
+        officeWhatsapp: document.getElementById('setOffWa').value.trim(),
+        officeEmail: document.getElementById('setOffEmail').value.trim(),
+        officeHours: document.getElementById('setOffHours').value.trim(),
+        officeAddress: document.getElementById('setOffAddr').value.trim(),
+        mapsUrl: document.getElementById('setMapsUrl').value.trim(),
+        contacts: contacts,
+        signLabel: document.getElementById('setSignLabel').value.trim(),
+        logo: STATE.logoData, signature: STATE.signData
+      }, 'സേവ് ചെയ്യുന്നു...');
+      toast(res.message); await refreshAdminData();
+    } catch (e) {}
+  }
+
+  async function runBulkUpdateFee() {
+    const amt = Number(document.getElementById('bulkFeeAmount').value);
+    const w = document.getElementById('bulkFeeWard').value;
+    if (isNaN(amt) || amt < 0 || document.getElementById('bulkFeeAmount').value === '') return toast('പുതിയ തുക നൽകുക.');
+    if (!confirm((w ? w + '-ലെ ' : 'എല്ലാ ') + 'സജീവ മെമ്പർമാരുടെയും വ്യക്തിഗത മാസവരി ₹' + amt + ' ആക്കണമോ?')) return;
+    try { const res = await apiCall('bulkUpdateMonthlyFee', { newFee: amt, wardFilter: w }, 'പുതുക്കുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+
+  function openAdminAccountModal(aid) {
+    if (!aid) {
+      document.getElementById('amTitle').textContent = 'പുതിയ അഡ്മിൻ ചേർക്കുക'; document.getElementById('amIsNew').value = '1'; document.getElementById('amId').value = '';
+      document.getElementById('amName').value = ''; document.getElementById('amRole').value = 'Secretary'; document.getElementById('amUser').value = '';
+      document.getElementById('amMob').value = ''; document.getElementById('amPass').value = ''; document.getElementById('amStatus').value = 'Active';
+      document.getElementById('amPassOpt').textContent = '*';
+    } else {
+      const a = (STATE.adminData.admins || []).find(x => x.adminId === aid); if (!a) return;
+      document.getElementById('amTitle').textContent = 'അഡ്മിൻ എഡിറ്റ് (' + a.adminId + ')'; document.getElementById('amIsNew').value = '0'; document.getElementById('amId').value = aid;
+      document.getElementById('amName').value = a.fullName; document.getElementById('amRole').value = a.role; document.getElementById('amUser').value = a.username;
+      document.getElementById('amMob').value = a.mobile || ''; document.getElementById('amPass').value = ''; document.getElementById('amStatus').value = a.status;
+      document.getElementById('amPassOpt').textContent = '(മാറ്റണമെങ്കിൽ മാത്രം)';
+    }
+    openModal('adminAccountModal');
+  }
+  async function submitAdminAccount() {
+    const newU = document.getElementById('amUser').value.trim(), newP = document.getElementById('amPass').value.trim();
+    try {
+      const res = await apiCall('saveAdminAccount', {
+        isNew: document.getElementById('amIsNew').value === '1',
+        adminId: document.getElementById('amId').value,
+        fullName: document.getElementById('amName').value.trim(),
+        role: document.getElementById('amRole').value,
+        newUsername: newU, newPassword: newP,
+        mobile: document.getElementById('amMob').value.trim(),
+        status: document.getElementById('amStatus').value
+      }, 'സേവ് ചെയ്യുന്നു...');
+      if (res.updatedSelf) {
+        STATE.admUser = newU;
+        if (newP) STATE.admPass = newP;
+        safeSet('mh_last_adm_user', STATE.admUser);
+        safeSet('mh_adm_sess', JSON.stringify({ u: btoa(unescape(encodeURIComponent(STATE.admUser))), p: btoa(unescape(encodeURIComponent(STATE.admPass))), ts: Date.now() }));
+      }
+      closeModal('adminAccountModal'); toast(res.message); await refreshAdminData();
+    } catch (e) {}
+  }
+  async function delAdminAccount(aid) {
+    if (!confirm('ഈ അഡ്മിൻ അക്കൗണ്ട് നീക്കം ചെയ്യണമോ?')) return;
+    try { const res = await apiCall('deleteAdminAccount', { adminId: aid }, 'നീക്കം ചെയ്യുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+
+  /* ==================== BACKUP, ARCHIVE, PRINT & CSV ==================== */
+  async function generateAllMissingPins() {
+    try { const res = await apiCall('generateMissingPins', {}, 'PIN സൃഷ്ടിക്കുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+  async function toggleSheetAutoSync() {
+    const en = !(STATE.adminData && STATE.adminData.settings && STATE.adminData.settings.autoSyncEnabled);
+    try { const res = await apiCall('toggleAutoSync', { enable: en }, 'മാറ്റുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+  function downloadBackupJSON() {
+    if (!STATE.adminData) return;
+    triggerBlobDownload(new Blob([JSON.stringify(STATE.adminData, null, 2)], { type: 'application/json' }), `Mahallu_Backup_${STATE.adminData.today}.json`);
+    toast('ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്തു!');
+  }
+  async function runArchivePreview() {
+    const yr = Number(document.getElementById('archYearSel').value);
+    if (!yr) return toast('ആർക്കൈവ് ചെയ്യാൻ കഴിഞ്ഞ വർഷങ്ങളില്ല.');
+    try {
+      const p = (await apiCall('previewArchiveYear', { year: yr }, 'പരിശോധിക്കുന്നു...')).data;
+      if (!confirm(`${p.year} വർഷത്തെ ${p.rowsToArchive} പെയ്മെന്റ് വരികൾ (₹${p.archivedTotalAmount}) "${p.archiveSheetName}" ഷീറ്റിലേക്ക് ആർക്കൈവ് ചെയ്യണമോ?\n\nആകെ കുടിശ്ശിക മാറ്റമില്ല: ₹${p.totalPendingAfter} ✓`)) return;
+      const res = await apiCall('archiveYear', { year: yr }, 'ആർക്കൈവ് ചെയ്യുന്നു...');
+      toast(res.message); await refreshAdminData();
+    } catch (e) {}
+  }
+  async function loadArchivedYear() {
+    const yr = Number(document.getElementById('archYearViewSel').value);
+    if (!yr) return toast('ആർക്കൈവ് ചെയ്ത വർഷങ്ങളില്ല.');
+    try {
+      const d = (await apiCall('getArchivedReceipts', { year: yr }, 'എടുക്കുന്നു...')).data;
+      document.getElementById('archTableWrap').innerHTML = `<div style="font-size:0.8rem;color:var(--primary);font-weight:700;margin-bottom:6px;">${d.year} ആർക്കൈവ്: ${d.receipts.length} രസീതുകൾ • ആകെ ₹${d.totalAmount}</div><table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>മെമ്പർ</th><th>വിവരം</th><th>തുക</th></tr></thead><tbody>` +
+        d.receipts.map(r => `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.memberName)} (${esc(r.memberId)})</td><td>${esc(r.items.join(', '))}</td><td><b>₹${r.total}</b></td></tr>`).join('') + '</tbody></table>';
+    } catch (e) {}
+  }
+
+  function printBox(title, sub, tableHtml) {
+    const s = (STATE.adminData && STATE.adminData.settings) || (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    document.getElementById('printReportArea').innerHTML = `<div style="text-align:center;border-bottom:2px solid #065f46;padding-bottom:8px;margin-bottom:10px;"><h2 style="margin:0;color:#065f46;">${esc(s.mahalluName||'മഹല്ല് കമ്മിറ്റി')}</h2><div style="font-size:12px;">${esc([s.place, s.officePhone].filter(Boolean).join(' | '))}</div><h3 style="margin:6px 0 2px;">${esc(title)}</h3><div style="font-size:11px;color:#555;">${esc(sub)}</div></div>` + tableHtml;
+    setTimeout(() => window.print(), 120);
+  }
+  function printPendingList() {
+    const l = getFilteredPending(), tot = l.reduce((a, m) => a + m.totalPending, 0);
+    printBox('കുടിശ്ശിക പട്ടിക', `ആകെ ${l.length} പേർ | കുടിശ്ശിക ₹${tot}`, '<table><thead><tr><th>ID</th><th>പേര് & പിതാവ്</th><th>വീട്ടുപേര്</th><th>വാർഡ്</th><th>മൊബൈൽ</th><th>കുടിശ്ശിക</th></tr></thead><tbody>' + l.map(m => `<tr><td>${esc(m.memberId)}</td><td>${esc(m.memberName)}${m.relationName?' ('+esc(m.relationName)+')':''}</td><td>${esc(m.houseName)}</td><td>${esc(m.wardArea)}</td><td>${esc(m.mobile)}</td><td><b>₹${m.totalPending}</b></td></tr>`).join('') + '</tbody></table>');
+  }
+  function exportPendingCSV() {
+    const l = getFilteredPending(); if (!l.length) return toast('ഡാറ്റയില്ല.');
+    downloadCSV(`Mahallu_Pending_${STATE.adminData.today}.csv`, ['ID','Name','Father/Husband','House','Ward','Mobile','Monthly Pending','Special Fund Pending','Total Pending'], l.map(m => [m.memberId, m.memberName, m.relationName, m.houseName, m.wardArea, m.mobile, m.monthlyPendingTotal, m.specialPendingTotal, m.totalPending]));
+  }
+  function printSortedMembers() {
+    const l = getFilteredSortedMembers();
+    printBox('മഹല്ല് മെമ്പർമാരുടെ പട്ടിക', `ആകെ ${l.length} മെമ്പർമാർ`, '<table><thead><tr><th>ID</th><th>പേര്</th><th>പിതാവ്/ഭർത്താവ്</th><th>വീട്ടുപേര്</th><th>വാർഡ്</th><th>മൊബൈൽ</th><th>മാസവരി</th><th>കുടിശ്ശിക</th></tr></thead><tbody>' + l.map(m => `<tr><td>${esc(m.memberId)}</td><td>${esc(m.memberName)}</td><td>${esc(m.relationName)}</td><td>${esc(m.houseName)}</td><td>${esc(m.wardArea)}</td><td>${esc(m.mobile)}</td><td>₹${m.monthlyRate}</td><td>₹${m.totalPending}</td></tr>`).join('') + '</tbody></table>');
+  }
+  function exportSortedMembersCSV() {
+    const l = getFilteredSortedMembers(); if (!l.length) return toast('ഡാറ്റയില്ല.');
+    downloadCSV(`Mahallu_Members_${STATE.adminData.today}.csv`, ['ID','Name','Father/Husband','House','Ward','Mobile','Monthly Fee','Old Balance','Total Pending','Status'], l.map(m => [m.memberId, m.memberName, m.relationName, m.houseName, m.wardArea, m.mobile, m.monthlyRate, m.oldBalanceRemaining, m.totalPending, m.status]));
+  }
+  function printCollectionReport() {
+    const rows = STATE.filteredRepRows || [], tot = rows.reduce((a, r) => a + r.filteredAmt, 0);
+    printBox('കളക്ഷൻ റിപ്പോർട്ട്', `രസീതുകൾ: ${rows.length} | ആകെ പിരിവ്: ₹${tot}`, '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>മെമ്പർ</th><th>വീട്ടുപേര്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>' + rows.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.receiptNo)}</td><td>${esc(r.memberName)} (${esc(r.memberId)})</td><td>${esc(r.houseName)}</td><td>${esc(r.filteredDesc)}</td><td>${esc(r.mode)}</td><td><b>₹${r.filteredAmt}</b></td></tr>`).join('') + `<tr><td colspan="6" style="text-align:right"><b>ആകെ</b></td><td><b>₹${tot}</b></td></tr></tbody></table>`);
+  }
+  function exportCollectionCSV() {
+    const rows = STATE.filteredRepRows || []; if (!rows.length) return toast('ഡാറ്റയില്ല.');
+    downloadCSV(`Mahallu_Collection_${STATE.adminData.today}.csv`, ['Date','Receipt No','Member ID','Name','House','Ward','Details','Mode','Collected By','Amount'], rows.map(r => [r.date, r.receiptNo, r.memberId, r.memberName, r.houseName, r.wardArea, r.filteredDesc, r.mode, r.collectedBy, r.filteredAmt]));
+  }
+  function printMemberStatement(l) {
+    if (!l) return;
+    const m = l.member;
+    printBox('മെമ്പർ ഫീസ് സ്റ്റേറ്റ്‌മെന്റ്', `${m.memberName} (${m.memberId}) | 🏠 ${m.houseName} | ${m.wardArea}`, `<div style="font-size:12px;margin-bottom:8px;"><b>ആകെ അടച്ചത്:</b> ₹${l.allTimePaidTotal} | <b>കുടിശ്ശിക:</b> ₹${l.totalPending}</div><table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>` + l.recentReceipts.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.receiptNo)}</td><td>${esc(r.items.map(it=>/^\d{4}-\d{2}$/.test(it)?formatYM(it):it).join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`).join('') + '</tbody></table>');
+  }
+  function exportMemberStatementCSV(l) {
+    if (!l) return;
+    downloadCSV(`Statement_${l.member.memberId}.csv`, ['Date','Receipt No','Details','Mode','Collected By','Amount'], l.recentReceipts.map(r => [r.date, r.receiptNo, r.items.join(' | '), r.mode, r.collectedBy, r.total]));
+  }
+
+  /* ==================== IMAGE UPLOAD & SIGNATURE PAD ==================== */
+  let signDraw = false;
+  function initSignPad() {
+    const c = document.getElementById('signPadCanvas'); if (!c) return;
+    const ctx = c.getContext('2d'); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    const pos = e => { const r = c.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) }; };
+    c.addEventListener('mousedown', e => { signDraw = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    c.addEventListener('mousemove', e => { if (!signDraw) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener('mouseup', () => signDraw = false);
+    c.addEventListener('touchstart', e => { e.preventDefault(); signDraw = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+    c.addEventListener('touchmove', e => { if (!signDraw) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+    c.addEventListener('touchend', () => signDraw = false);
+  }
+  function clearSignPad() { const c = document.getElementById('signPadCanvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+  function applySignPad() { STATE.signData = document.getElementById('signPadCanvas').toDataURL('image/png'); const p = document.getElementById('setSignPrev'); p.src = STATE.signData; p.style.display = 'block'; toast('ഒപ്പ് തിരഞ്ഞെടുത്തു! ഇനി സേവ് അമർത്തുക.'); }
+  function clearLogo() { STATE.logoData = ''; document.getElementById('setLogoPrev').style.display = 'none'; }
+  function handleImgUpload(inp, target) {
+    const f = inp.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const ms = target === 'sign' ? 240 : 160; let w = img.width, h = img.height;
+        if (w > h && w > ms) { h = Math.round(h * ms / w); w = ms; } else if (h >= w && h > ms) { w = Math.round(w * ms / h); h = ms; }
+        const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const du = c.toDataURL('image/png');
+        if (target === 'logo') { STATE.logoData = du; const p = document.getElementById('setLogoPrev'); p.src = du; p.style.display = 'block'; }
+        else { STATE.signData = du; const p = document.getElementById('setSignPrev'); p.src = du; p.style.display = 'block'; }
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(f);
+  }
+
+  /* ==================== PWA & BOOT ==================== */
+  let deferredPrompt = null;
+  function dismissPwaBanner() { safeSet('mh_pwa_dis', String(Date.now())); document.getElementById('pwaInstallBanner').classList.add('hidden'); }
+  async function triggerPwaInstall() {
+    if (deferredPrompt) { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) {} deferredPrompt = null; document.getElementById('pwaInstallBanner').classList.add('hidden'); }
+    else toast('ബ്രൗസർ മെനുവിൽ (⋮) നിന്ന് "Install app" അല്ലെങ്കിൽ "Add to Home screen" തിരഞ്ഞെടുക്കുക.');
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; document.getElementById('pwaInstallBanner').classList.remove('hidden'); });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initSignPad();
+    try {
+      const cp = JSON.parse(safeGet('mh_pub_cache') || 'null');
+      if (cp && cp.settings) { STATE.pubInfo = cp; applyHeaderAndPublicUI(cp.settings); renderDashboardNotices(cp.publicNotices || []); }
+    } catch (e) {}
+
+    apiCall('getPublicInfo', {}, '', true).then(res => {
+      STATE.pubInfo = res.data;
+      applyHeaderAndPublicUI(res.data.settings);
+      if (!STATE.lastMemberLedger) renderDashboardNotices(res.data.publicNotices || []);
+      safeSet('mh_pub_cache', JSON.stringify(res.data));
+    }).catch(() => {});
+
+    // Restore admin or member session
+    try {
+      const as = JSON.parse(safeGet('mh_adm_sess') || 'null');
+      if (as && as.u && as.p && (Date.now() - as.ts < 5 * 24 * 60 * 60 * 1000)) {
+        const u = decodeURIComponent(escape(atob(as.u))), p = decodeURIComponent(escape(atob(as.p)));
+        apiCall('adminLogin', { username: u, password: p }, '', true).then(res => {
+          STATE.admUser = u; STATE.admPass = p; STATE.adminData = res.data;
+          document.getElementById('publicSection').classList.add('hidden');
+          document.getElementById('adminSection').classList.remove('hidden');
+          document.getElementById('adminToggleBtn').textContent = '🌐';
+          hydrateAdminUI();
+        }).catch(() => safeDel('mh_adm_sess'));
+      } else {
+        const ms = JSON.parse(safeGet('mh_mem_auth') || 'null');
+        if (ms && ms.q && ms.p) {
+          const pin = decodeURIComponent(escape(atob(ms.p)));
+          document.getElementById('pubQuery').value = ms.q; document.getElementById('pubPin').value = pin;
+          apiCall('memberCheck', { query: ms.q, memberPin: pin, year: '' }, '', true).then(res => {
+            STATE.memAuth = { query: ms.q, pin }; STATE.lastMemberLedger = res.data;
+            renderMemberDashboard(res.data);
+          }).catch(() => {});
+        }
+      }
+    } catch (e) {}
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && STATE.bulkQueue.active && STATE.bulkQueue.awaiting) {
+        STATE.bulkQueue.awaiting = false; renderBulkStep();
+      }
+    });
+  });
+
+  window.addEventListener('load', () => {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  });
+</script>
+</body>
+</html>
