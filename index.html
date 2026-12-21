@@ -1205,7 +1205,7 @@
   let STATE = {
     admUser: '', sessionToken: '', pubInfo: null, adminData: null, lastMemberLedger: null,
     selectedCollectLedger: null, selectedReportLedger: null, isGuestCollect: false,
-    lastReceipt: null, logoData: '', signData: '', amSignData: '', mySignData: '', activeTab: 'dash',
+    lastReceipt: null, lastReceiptBlob: null, lastReceiptBlobNo: '', logoData: '', signData: '', amSignData: '', mySignData: '', activeTab: 'dash',
     memAuth: { query: '', pin: '' }, sentMap: {}, filteredRepRows: [],
     memberMap: new Map(), receiptMap: new Map(), fundMap: new Map(),
     limits: { pending: 100, members: 100, rem: 100, rec: 50, rep: 100 },
@@ -1318,7 +1318,25 @@
     const csv = [hdrs, ...rows].map(r => r.map(c => '"' + String(c === null || c === undefined ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n');
     triggerBlobDownload(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), fn);
   }
+  function toMobileWhatsAppDeepLink(url) {
+    const m = String(url || '').match(/^https?:\/\/wa\.me\/(\d*)(?:\?(.*))?$/i);
+    if (!m) return '';
+    const phone = m[1] || '';
+    const qs = m[2] || '';
+    if (phone && qs) return `whatsapp://send?phone=${phone}&${qs}`;
+    if (phone) return `whatsapp://send?phone=${phone}`;
+    if (qs) return `whatsapp://send?${qs}`;
+    return 'whatsapp://send';
+  }
   function openWA(url) {
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (isMobile) {
+      const deep = toMobileWhatsAppDeepLink(url);
+      if (deep) {
+        window.location.href = deep;
+        return;
+      }
+    }
     let win = null;
     try { win = window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) { win = null; }
     if (!win) {
@@ -2343,20 +2361,56 @@
     const si = document.getElementById('rcSignImg');
     if (resolvedSig.signature) { si.src = resolvedSig.signature; si.style.display = 'block'; } else si.style.display = 'none';
     document.getElementById('rcSignLbl').textContent = resolvedSig.signLabel || 'സെക്രട്ടറി / ട്രഷറർ';
+    STATE.lastReceiptBlob = null;
+    STATE.lastReceiptBlobNo = '';
     openModal('receiptModal');
+    const targetRecNo = r.receiptNo;
+    setTimeout(() => {
+      if (STATE.lastReceipt && STATE.lastReceipt.receiptNo === targetRecNo && typeof html2canvas !== 'undefined') {
+        makeReceiptBlob().then(b => {
+          if (b && STATE.lastReceipt && STATE.lastReceipt.receiptNo === targetRecNo) {
+            STATE.lastReceiptBlob = b;
+            STATE.lastReceiptBlobNo = targetRecNo;
+          }
+        }).catch(() => {});
+      }
+    }, 240);
   }
 
   async function makeReceiptBlob() {
     const c = await html2canvas(document.getElementById('receiptCanvasArea'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
     return await new Promise(res => c.toBlob(res, 'image/png'));
   }
+  async function getReadyReceiptBlob() {
+    const r = STATE.lastReceipt;
+    if (r && STATE.lastReceiptBlob && STATE.lastReceiptBlobNo === r.receiptNo) return STATE.lastReceiptBlob;
+    const b = await makeReceiptBlob();
+    if (r && b) { STATE.lastReceiptBlob = b; STATE.lastReceiptBlobNo = r.receiptNo; }
+    return b;
+  }
+  async function copyReceiptBlobToClipboard(blobOrPromise) {
+    if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') return false;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobOrPromise })]);
+      return true;
+    } catch (e) {
+      try {
+        const b = await Promise.resolve(blobOrPromise);
+        if (b) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
+          return true;
+        }
+      } catch (e2) {}
+      return false;
+    }
+  }
   async function downloadReceiptImg() {
-    try { showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const b = await makeReceiptBlob(); hideLoader(); triggerBlobDownload(b, `Receipt_${STATE.lastReceipt.receiptNo}.png`); toast('രസീത് ഇമേജ് ഡൗൺലോഡ് ചെയ്തു.'); }
+    try { showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const b = await getReadyReceiptBlob(); hideLoader(); triggerBlobDownload(b, `Receipt_${STATE.lastReceipt.receiptNo}.png`); toast('രസീത് ഇമേജ് ഡൗൺലോഡ് ചെയ്തു.'); }
     catch (e) { hideLoader(); }
   }
   async function shareReceiptImg() {
     try {
-      showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const b = await makeReceiptBlob(); hideLoader();
+      showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const b = await getReadyReceiptBlob(); hideLoader();
       const f = new File([b], `Receipt_${STATE.lastReceipt.receiptNo}.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'രസീത് #' + STATE.lastReceipt.receiptNo });
       else { triggerBlobDownload(b, `Receipt_${STATE.lastReceipt.receiptNo}.png`); toast('രസീത് ഇമേജ് ഡൗൺലോഡ് ചെയ്തു.'); }
@@ -2367,17 +2421,22 @@
     const mob = String(r.mobile || '').replace(/\D/g, '').slice(-10);
     if (mob.length !== 10) return shareReceiptImg();
     try {
-      showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const b = await makeReceiptBlob(); hideLoader();
-      const s = (STATE.adminData && STATE.adminData.settings) || {};
-      const f = new File([b], `Receipt_${r.receiptNo}.png`, { type: 'image/png' });
-      // Save locally first as backup copy
-      triggerBlobDownload(b, `Receipt_${r.receiptNo}.png`);
-      // Copy image if supported
-      try { if (navigator.clipboard && window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); } catch (e) {}
-      const msgTxt = `അസ്സലാമു അലൈക്കും *${r.memberName}* (${r.memberId}),\n*${s.mahalluName || 'പൂക്കാട്ടിരി മഹല്ല്'}* — രസീത് #${r.receiptNo} (₹${r.totalAmount}) അടച്ച വിവരത്തിന് നന്ദി.`;
-      toast('രസീത് ഫോണിൽ സേവ് ചെയ്തു! വാട്സ്ആപ്പ് തുറക്കുന്നു...');
-      setTimeout(() => openWA(`https://wa.me/91${mob}?text=${encodeURIComponent(msgTxt)}`), 250);
-    } catch (e) { hideLoader(); toast('രസീത് ഷെയർ ചെയ്യുന്നതിൽ പിശക്.'); }
+      const hasReady = !!(STATE.lastReceiptBlob && STATE.lastReceiptBlobNo === r.receiptNo);
+      const blobPromise = hasReady ? Promise.resolve(STATE.lastReceiptBlob) : makeReceiptBlob();
+      if (!hasReady) showLoader('രസീത് ഇമേജ് കോപ്പി ചെയ്യുന്നു...');
+      const copied = await copyReceiptBlobToClipboard(hasReady ? STATE.lastReceiptBlob : blobPromise);
+      const b = await blobPromise;
+      if (b) { STATE.lastReceiptBlob = b; STATE.lastReceiptBlobNo = r.receiptNo; }
+      if (!hasReady) hideLoader();
+
+      if (copied) {
+        toast('രസീത് ഇമേജ് കോപ്പി ചെയ്തു! ചാറ്റിൽ കീബോർഡിൽ നിന്ന് പേസ്റ്റ് ചെയ്ത് അയക്കുക.');
+      } else if (b) {
+        triggerBlobDownload(b, `Receipt_${r.receiptNo}.png`);
+        toast('രസീത് ഫോണിൽ സേവ് ചെയ്തു! ചാറ്റിൽ ഗാലറിയിൽ നിന്ന് അയക്കുക.');
+      }
+      setTimeout(() => openWA(`https://wa.me/91${mob}`), 150);
+    } catch (e) { hideLoader(); toast('രസീത് തയ്യാറാക്കുന്നതിൽ പിശക്.'); }
   }
 
   /* ==================== SPECIAL FUNDS TAB ==================== */
