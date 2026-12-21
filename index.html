@@ -805,7 +805,13 @@
         <div class="field"><label>മെമ്പറുടെ പേര് *</label><input id="mmName" type="text" /></div>
         <div class="field"><label>പിതാവിന്റെ / ഭർത്താവിന്റെ / തിരിച്ചറിയൽ പേര്</label><input id="mmRel" type="text" placeholder="ഉദാ: S/o അഹമ്മദ് കുട്ടി" /></div>
         <div class="field"><label>വീട്ടുപേര് (House Name)</label><input id="mmHouse" type="text" placeholder="ഉദാ: കുന്നത്ത് ഹൗസ്" /></div>
-        <div class="field"><label>വാർഡ് / ഏരിയ</label><input id="mmWard" type="text" list="wardDataList" placeholder="ഉദാ: വാർഡ് 1" /><datalist id="wardDataList"></datalist></div>
+        <div class="field">
+          <label>വാർഡ് / ഏരിയ</label>
+          <select id="mmWard" onchange="onMemberWardSelectChange()">
+            <option value="">-- വാർഡ് തിരഞ്ഞെടുക്കുക --</option>
+          </select>
+          <input id="mmWardCustom" type="text" class="hidden" style="margin-top:6px;" placeholder="പുതിയ വാർഡ് / ഏരിയയുടെ പേര് നൽകുക..." />
+        </div>
         <div class="field"><label>മൊബൈൽ നമ്പർ (10 അക്കം)</label><input id="mmMob" type="tel" maxlength="20" onpaste="handleQueryOrMobilePaste(this)" /></div>
         <div class="field"><label>മെമ്പർ ID (ഒഴിച്ചിട്ടാൽ തനിയെ M001...)</label><input id="mmId" type="text" placeholder="ഉദാ: M001" /></div>
         <div class="field"><label>മാസവരി തുക (₹)</label><input id="mmFee" type="number" min="0" value="100" /></div>
@@ -1507,7 +1513,7 @@
       const el = document.getElementById(id); if (!el) return;
       const prev = el.value; el.innerHTML = wardOpts; if (prev) el.value = prev;
     });
-    document.getElementById('wardDataList').innerHTML = (d.wards || []).map(w => `<option value="${esc(w)}"></option>`).join('');
+    populateMemberWardSelect(document.getElementById('mmWard') ? document.getElementById('mmWard').value : '');
 
     // Report category options (All / Monthly / Old Balance / Each Special Fund)
     const rcEl = document.getElementById('repCategory');
@@ -2242,10 +2248,33 @@
   }
   function openMemRepTab(mid) { activateAdminTabByKey('reports'); loadRepMember(mid); }
   function fillRandomMemberPin() { document.getElementById('mmPin').value = String(Math.floor(1000 + Math.random() * 9000)); }
+  function populateMemberWardSelect(selectedWard) {
+    const sel = document.getElementById('mmWard');
+    const customIn = document.getElementById('mmWardCustom');
+    if (!sel) return;
+    const wards = Array.isArray(STATE.adminData && STATE.adminData.wards) ? STATE.adminData.wards.slice() : [];
+    const target = String(selectedWard || '').trim();
+    if (target && target !== '__NEW__' && !wards.includes(target)) wards.push(target);
+    sel.innerHTML = '<option value="">-- വാർഡ് തിരഞ്ഞെടുക്കുക --</option>'
+      + wards.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('')
+      + '<option value="__NEW__">+ പുതിയ വാർഡ് / ഏരിയ ചേർക്കുക</option>';
+    sel.value = (target && target !== '__NEW__') ? target : '';
+    if (customIn) { customIn.value = ''; customIn.classList.add('hidden'); }
+  }
+  function onMemberWardSelectChange() {
+    const sel = document.getElementById('mmWard');
+    const customIn = document.getElementById('mmWardCustom');
+    if (!sel || !customIn) return;
+    const isNew = sel.value === '__NEW__';
+    customIn.classList.toggle('hidden', !isNew);
+    if (isNew) { customIn.value = ''; customIn.focus(); }
+    else customIn.value = '';
+  }
   function openMemberModal(mid) {
     if (!mid) {
       document.getElementById('mmTitle').textContent = 'പുതിയ മെമ്പർ'; document.getElementById('mmIsNew').value = '1'; document.getElementById('mmOldId').value = '';
-      ['mmName','mmRel','mmHouse','mmWard','mmMob','mmId'].forEach(id => document.getElementById(id).value = '');
+      ['mmName','mmRel','mmHouse','mmMob','mmId'].forEach(id => document.getElementById(id).value = '');
+      populateMemberWardSelect('');
       document.getElementById('mmFee').value = STATE.adminData.settings.uniformMonthlyFee || 100;
       document.getElementById('mmOldBal').value = 0; document.getElementById('mmJoinM').value = STATE.adminData.currentYM;
       document.getElementById('mmStatus').value = 'Active'; fillRandomMemberPin();
@@ -2253,7 +2282,8 @@
       const m = STATE.memberMap.get(mid); if (!m) return;
       document.getElementById('mmTitle').textContent = 'മെമ്പർ എഡിറ്റ് (' + mid + ')'; document.getElementById('mmIsNew').value = '0'; document.getElementById('mmOldId').value = mid;
       document.getElementById('mmName').value = m.memberName; document.getElementById('mmRel').value = m.relationName;
-      document.getElementById('mmHouse').value = m.houseName; document.getElementById('mmWard').value = m.wardArea;
+      document.getElementById('mmHouse').value = m.houseName;
+      populateMemberWardSelect(m.wardArea || '');
       document.getElementById('mmMob').value = m.mobile; document.getElementById('mmId').value = m.memberId;
       document.getElementById('mmFee').value = m.individualFee; document.getElementById('mmOldBal').value = m.oldBalance;
       document.getElementById('mmJoinM').value = m.joinMonth || STATE.adminData.currentYM;
@@ -2262,6 +2292,13 @@
     openModal('memberModal');
   }
   async function submitMemberForm() {
+    const wardSelVal = document.getElementById('mmWard').value;
+    const wardAreaVal = wardSelVal === '__NEW__'
+      ? document.getElementById('mmWardCustom').value.trim()
+      : wardSelVal.trim();
+    if (wardSelVal === '__NEW__' && !wardAreaVal) {
+      return toast('പുതിയ വാർഡ് / ഏരിയയുടെ പേര് നൽകുക.');
+    }
     try {
       const res = await apiCall('saveMember', {
         isNew: document.getElementById('mmIsNew').value === '1',
@@ -2270,7 +2307,7 @@
         memberName: document.getElementById('mmName').value.trim(),
         relationName: document.getElementById('mmRel').value.trim(),
         houseName: document.getElementById('mmHouse').value.trim(),
-        wardArea: document.getElementById('mmWard').value.trim(),
+        wardArea: wardAreaVal,
         mobile: document.getElementById('mmMob').value.trim(),
         monthlyFee: Number(document.getElementById('mmFee').value || 0),
         oldBalance: Number(document.getElementById('mmOldBal').value || 0),
