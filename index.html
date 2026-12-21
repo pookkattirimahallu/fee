@@ -105,8 +105,12 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #f9fafb; color: #374151; font-weight: 700; white-space: nowrap; }
-    .upi-box { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 12px; padding: 13px; margin-bottom: 14px; }
-    #pubUpiQr { background: #fff; padding: 7px; border-radius: 10px; border: 1px solid #d1fae5; }
+    .upi-box { background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 14px; padding: 14px; margin-bottom: 14px; transition: box-shadow 0.3s; }
+    .upi-box.highlight { box-shadow: 0 0 0 4px rgba(16,185,129,0.35); }
+    .upi-pay-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fff; border: 1px solid #a7f3d0; border-radius: 10px; padding: 8px 10px; margin-bottom: 7px; }
+    .upi-pay-row input[type="checkbox"] { width: auto; transform: scale(1.18); accent-color: var(--primary); cursor: pointer; }
+    .upi-pay-body { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #6ee7b7; }
+    #pubUpiQr { background: #fff; padding: 7px; border-radius: 10px; border: 1px solid #d1fae5; flex-shrink: 0; }
     .month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 8px; }
     .m-card { border-radius: 11px; padding: 9px; border: 1px solid var(--border); font-size: 0.8rem; }
     .m-card.paid { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
@@ -275,12 +279,29 @@
         <div id="pubUnpaidAlert" class="helper danger hidden"></div>
 
         <div id="pubUpiCard" class="upi-box hidden">
-          <div id="pubUpiQr"></div>
-          <div style="flex:1; min-width:200px;">
-            <div style="font-weight:700; color:var(--primary); font-size:0.95rem;">📲 GPay / UPI വഴി ഓൺലൈനായി അടയ്ക്കാം</div>
-            <div id="pubUpiDetails" style="font-size:0.82rem; color:#065f46; margin:4px 0 8px;"></div>
-            <a id="pubUpiPayBtn" href="#" class="btn btn-primary btn-sm">💳 GPay / UPI ആപ്പ് തുറക്കുക</a>
-            <div style="font-size:0.74rem; color:#374151; margin-top:6px;">പണം അടച്ച ശേഷം സ്ക്രീൻഷോട്ട് മഹല്ല് ഓഫീസ് വാട്സ്ആപ്പിലേക്ക് അയക്കുക.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div style="font-weight:700; color:var(--primary); font-size:0.96rem;">📲 ഓൺലൈൻ പെയ്മെന്റ് (GPay / PhonePe / UPI)</div>
+            <button type="button" id="pubSelectAllDuesBtn" class="btn btn-outline btn-sm" onclick="selectAllPubDues()">✅ എല്ലാ കുടിശ്ശികയും തിരഞ്ഞെടുക്കുക</button>
+          </div>
+          <div style="font-size:0.77rem; color:#065f46; margin-bottom:8px;">അടയ്ക്കേണ്ട മാസവരിയോ പ്രത്യേക പിരിവോ (സംഭാവന തുക നൽകി) ടിക്ക് ചെയ്ത് തിരഞ്ഞെടുക്കുക:</div>
+          <div id="pubPaySelectorList"></div>
+          <div id="pubUpiActionArea" class="upi-pay-body">
+            <div id="pubUpiQr"></div>
+            <div style="flex:1; min-width:210px;">
+              <div id="pubUpiDetails" style="font-size:0.84rem; color:#064e3b; margin-bottom:7px;"></div>
+              <div class="btn-row" style="margin-bottom:8px;">
+                <a id="pubUpiPayBtn" href="#" class="btn btn-primary btn-sm">💳 GPay / UPI ആപ്പ് തുറക്കുക</a>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyPubUpiId()">📋 UPI ID കോപ്പി</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-top:6px;">
+                <input id="pubUpiUtr" type="text" placeholder="UTR / റഫറൻസ് നമ്പർ (ഐച്ഛികം)" style="flex:1; min-width:170px; padding:7px 9px; font-size:0.8rem;" />
+                <button type="button" id="pubUpiWaBtn" class="btn btn-wa btn-sm" onclick="notifyOfficePaymentWA()">💬 പണമടച്ച വിവരം WA-യിൽ അറിയിക്കുക</button>
+              </div>
+              <div style="font-size:0.73rem; color:#374151; margin-top:6px;">പണമടച്ച ശേഷം സ്ക്രീൻഷോട്ട് മഹല്ല് ഓഫീസ് വാട്സ്ആപ്പിലേക്ക് അയക്കുക; അഡ്മിൻ രസീത് സേവ് ചെയ്യുന്നതോടെ കണക്കിൽ അപ്‌ഡേറ്റ് ആകും.</div>
+            </div>
+          </div>
+          <div id="pubUpiEmptyMsg" class="hidden" style="font-size:0.82rem; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:9px; padding:9px 11px; margin-top:8px;">
+            പണമടയ്ക്കാൻ മുകളിൽ ഒരു മാസവരിയോ പ്രത്യേക പിരിവോ ടിക്ക് ചെയ്ത് തുക നൽകുക.
           </div>
         </div>
 
@@ -364,8 +385,8 @@
             </div>
           </div>
           <div class="grid-3" style="margin-bottom:10px;">
-            <select id="pendWardFilter" onchange="renderPendingTable()"><option value="">എല്ലാ വാർഡുകളും</option></select>
-            <select id="pendSortBy" onchange="renderPendingTable()">
+            <select id="pendWardFilter" onchange="STATE.limits.pending=100;renderPendingTable()"><option value="">എല്ലാ വാർഡുകളും</option></select>
+            <select id="pendSortBy" onchange="STATE.limits.pending=100;renderPendingTable()">
               <option value="pending_desc">ക്രമം: കുടിശ്ശിക കൂടുതൽ മുതൽ</option>
               <option value="house_asc">ക്രമം: വീട്ടുപേര് (A–Z)</option>
               <option value="name_asc">ക്രമം: പേര് (A–Z)</option>
@@ -497,8 +518,8 @@
           </div>
 
           <div class="grid-3" style="margin-bottom:10px;">
-            <div class="field"><label>വിഭാഗം</label><select id="remAudience" onchange="renderReminderList()"></select></div>
-            <div class="field"><label>വാർഡ്</label><select id="remWardFilter" onchange="renderReminderList()"><option value="">എല്ലാ വാർഡുകളും</option></select></div>
+            <div class="field"><label>വിഭാഗം</label><select id="remAudience" onchange="STATE.limits.rem=100;renderReminderList()"></select></div>
+            <div class="field"><label>വാർഡ്</label><select id="remWardFilter" onchange="STATE.limits.rem=100;renderReminderList()"><option value="">എല്ലാ വാർഡുകളും</option></select></div>
             <div class="field"><label>തിരയുക</label><input id="remSearch" type="text" placeholder="പേര്, വീട്ടുപേര്, മൊബൈൽ..." oninput="debouncedRenderRem()" /></div>
           </div>
           <div id="remListWrap" class="table-wrap"></div>
@@ -576,15 +597,15 @@
             </div>
           </div>
           <div class="grid-3" style="margin-bottom:10px;">
-            <select id="memStatusFilter" onchange="renderMembersList()">
+            <select id="memStatusFilter" onchange="STATE.limits.members=100;renderMembersList()">
               <option value="active">സജീവ മെമ്പർമാർ (Active)</option>
               <option value="no_mobile">📵 മൊബൈൽ നമ്പർ ഇല്ലാത്തവർ</option>
               <option value="exempt">ഒഴിവുള്ളവർ (Exempt)</option>
               <option value="archived">📦 Archive ചെയ്തവർ</option>
               <option value="all">എല്ലാവരും</option>
             </select>
-            <select id="memWardFilter" onchange="renderMembersList()"><option value="">എല്ലാ വാർഡുകളും</option></select>
-            <select id="memSortBy" onchange="renderMembersList()">
+            <select id="memWardFilter" onchange="STATE.limits.members=100;renderMembersList()"><option value="">എല്ലാ വാർഡുകളും</option></select>
+            <select id="memSortBy" onchange="STATE.limits.members=100;renderMembersList()">
               <option value="house_asc">Sort: വീട്ടുപേര് (A–Z)</option>
               <option value="ward_house">Sort: വാർഡ് → വീട്ടുപേര്</option>
               <option value="name_asc">Sort: മെമ്പറുടെ പേര് (A–Z)</option>
@@ -1075,22 +1096,42 @@
 
   const ML_MONTHS = ['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
   let STATE = {
-    admUser: '', admPass: '', pubInfo: null, adminData: null, lastMemberLedger: null,
+    admUser: '', sessionToken: '', pubInfo: null, adminData: null, lastMemberLedger: null,
     selectedCollectLedger: null, selectedReportLedger: null, isGuestCollect: false,
     lastReceipt: null, logoData: '', signData: '', amSignData: '', mySignData: '', activeTab: 'dash',
     memAuth: { query: '', pin: '' }, sentMap: {}, filteredRepRows: [],
     memberMap: new Map(), receiptMap: new Map(), fundMap: new Map(),
+    limits: { pending: 100, members: 100, rem: 100, rec: 50, rep: 100 },
+    recSearchRows: null, recSearchQuery: '', repQuerySeq: 0, recQuerySeq: 0,
     bulkQueue: { active: false, mode: 'pending', ids: [], idx: 0, sent: 0, skipped: 0, awaiting: false },
     busy: false, latestNotices: []
   };
 
   function debounce(fn, w = 180) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), w); }; }
-  const debouncedRenderPending = debounce(() => renderPendingTable(), 180);
-  const debouncedRenderRecentRec = debounce(() => renderRecentReceipts(), 180);
-  const debouncedRenderMembers = debounce(() => renderMembersList(), 180);
-  const debouncedRenderRem = debounce(() => renderReminderList(), 180);
+  const debouncedRenderPending = debounce(() => { STATE.limits.pending = 100; renderPendingTable(); }, 180);
+  const debouncedRenderRecentRec = debounce(() => { STATE.limits.rec = 50; renderRecentReceipts(true); }, 280);
+  const debouncedRenderMembers = debounce(() => { STATE.limits.members = 100; renderMembersList(); }, 180);
+  const debouncedRenderRem = debounce(() => { STATE.limits.rem = 100; renderReminderList(); }, 180);
   const debouncedFilterCollect = debounce(() => filterCollectMembers(), 150);
   const debouncedFilterRepMem = debounce(() => filterReportMembers(), 150);
+
+  function buildPagerBar(shown, total, key, step) {
+    if (total <= shown) return '';
+    const rem = total - shown;
+    const nextBatch = Math.min(step, rem);
+    return `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;padding:9px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;font-size:0.8rem;color:#065f46;">
+      <span>കാണിക്കുന്നത്: <b>${shown}</b> / <b>${total}</b> (ബാക്കി ${rem})</span>
+      <button type="button" class="btn btn-primary btn-sm" onclick="loadMoreRows('${key}', ${step})">⬇️ അടുത്ത ${nextBatch} എണ്ണം കൂടി കാണുക</button>
+    </div>`;
+  }
+  function loadMoreRows(key, step) {
+    STATE.limits[key] = (STATE.limits[key] || step) + step;
+    if (key === 'pending') renderPendingTable();
+    else if (key === 'members') renderMembersList();
+    else if (key === 'rem') renderReminderList();
+    else if (key === 'rec') renderRecentReceipts(false);
+    else if (key === 'rep') drawCollectionReportTable();
+  }
 
   function safeGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -1125,18 +1166,34 @@
     a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
   }
 
+  function handleSessionExpired(msg) {
+    STATE.sessionToken = ''; STATE.admUser = ''; STATE.adminData = null;
+    safeDel('mh_adm_token'); safeDel('mh_adm_sess');
+    document.getElementById('adminSection').classList.add('hidden');
+    document.getElementById('publicSection').classList.remove('hidden');
+    document.getElementById('adminToggleBtn').textContent = '🔒';
+    toast(msg || 'സെഷൻ കാലാവധി കഴിഞ്ഞു. വീണ്ടും ലോഗിൻ ചെയ്യുക.');
+    openModal('adminLoginModal');
+  }
+
   function apiCall(action, payload = {}, loaderMsg = 'ലോഡ് ചെയ്യുന്നു...', silent = false) {
     const req = { ...payload };
-    if (STATE.admUser && req.username === undefined && !['getPublicInfo','memberCheck','changeMemberPin'].includes(action)) {
-      req.username = STATE.admUser;
-      req.password = STATE.admPass;
+    if (STATE.sessionToken && req.sessionToken === undefined && !['getPublicInfo','memberCheck','changeMemberPin','adminLogin'].includes(action)) {
+      req.sessionToken = STATE.sessionToken;
     }
     if (!silent) showLoader(loaderMsg);
     return new Promise((resolve, reject) => {
       const done = (res) => {
         if (!silent) hideLoader();
         if (res && res.ok) resolve(res);
-        else { const err = (res && res.error) ? res.error : 'ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല.'; if (!silent) toast(err); reject(new Error(err)); }
+        else {
+          const err = (res && res.error) ? res.error : 'ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല.';
+          if (res && res.sessionExpired) {
+            if (!silent) handleSessionExpired(err);
+            else { STATE.sessionToken = ''; safeDel('mh_adm_token'); }
+          } else if (!silent) toast(err);
+          reject(new Error(err));
+        }
       };
       const fail = (err) => { if (!silent) { hideLoader(); toast('കണക്ഷൻ പിശക്: ' + (err.message || err)); } reject(err); };
       if (SCRIPT_URL && SCRIPT_URL !== 'PASTE_MAHALLU_WEB_APP_URL_HERE') {
@@ -1339,15 +1396,8 @@
     else al.classList.add('hidden');
 
     const s = (STATE.pubInfo && STATE.pubInfo.settings) || {};
-    const upiCard = document.getElementById('pubUpiCard');
-    if (s.upiId && d.totalPending > 0 && typeof QRCode !== 'undefined') {
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.mahalluName || 'Mahallu')}&am=${d.totalPending}&cu=INR&tn=${encodeURIComponent('Mahallu ' + m.memberId)}`;
-      const qb = document.getElementById('pubUpiQr'); qb.innerHTML = '';
-      new QRCode(qb, { text: upiUrl, width: 110, height: 110, correctLevel: QRCode.CorrectLevel.M });
-      document.getElementById('pubUpiDetails').innerHTML = `UPI ID: <b>${esc(s.upiId)}</b> | കുടിശ്ശിക: <b>₹${d.totalPending}</b>`;
-      document.getElementById('pubUpiPayBtn').href = upiUrl;
-      upiCard.classList.remove('hidden');
-    } else upiCard.classList.add('hidden');
+    const openFunds = (d.fundStatuses || []).filter(f => f.status === 'Active');
+    renderPubUpiSelector(d, s, openFunds);
 
     document.getElementById('pubYearSelect').innerHTML = d.availableYears.map(y => `<option value="${y}" ${y == d.viewYear ? 'selected' : ''}>${y}</option>`).join('');
     document.getElementById('pubMonthsGrid').innerHTML = d.monthsGrid.map(mo => {
@@ -1356,17 +1406,194 @@
       return `<div class="m-card ${mo.status}"><b>${ML_MONTHS[mo.monthNum-1]} ${d.viewYear}</b><div style="font-weight:700;">₹${mo.fee}</div><div style="font-size:0.7rem;">${lbl}</div></div>`;
     }).join('');
 
-    const activeFunds = (d.fundStatuses || []).filter(f => f.status === 'Active' || f.paidAmount > 0);
+    const visibleFunds = (d.fundStatuses || []).filter(f => f.status === 'Active' || f.paidAmount > 0);
     const fCard = document.getElementById('pubFundsCard');
-    if (activeFunds.length > 0) {
+    const hasUpi = !!s.upiId;
+    if (visibleFunds.length > 0) {
       fCard.classList.remove('hidden');
-      document.getElementById('pubFundsWrap').innerHTML = '<table><thead><tr><th>പിരിവ്</th><th>നിശ്ചിത തുക</th><th>അടച്ചത്</th><th>ബാക്കി</th></tr></thead><tbody>' +
-        activeFunds.map(f => `<tr><td><b>${esc(f.fundName)}</b>${f.dueDate ? `<br><span style="font-size:0.72rem;color:var(--muted)">അവസാന തീയതി: ${esc(f.dueDate)}</span>` : ''}</td><td>${f.fundType === 'FIXED_ALL' ? '₹' + f.targetAmount : 'ഇഷ്ടമുള്ള തുക'}</td><td style="color:var(--primary);font-weight:700;">₹${f.paidAmount}</td><td style="color:${f.remainingAmount>0?'var(--danger)':'var(--primary)'};font-weight:700;">${f.remainingAmount > 0 ? '₹' + f.remainingAmount : '✓'}</td></tr>`).join('') + '</tbody></table>';
+      document.getElementById('pubFundsWrap').innerHTML = '<table><thead><tr><th>പിരിവ്</th><th>നിശ്ചിത തുക</th><th>അടച്ചത്</th><th>ബാക്കി</th>' + (hasUpi ? '<th>പെയ്മെന്റ്</th>' : '') + '</tr></thead><tbody>' +
+        visibleFunds.map(f => {
+          let payBtnHtml = '';
+          if (hasUpi) {
+            if (f.status === 'Active') {
+              if (f.fundType === 'FIXED_ALL' && f.remainingAmount > 0) {
+                payBtnHtml = `<td><button type="button" class="btn btn-primary btn-sm" onclick="selectOnlyPubFund('${esc(f.fundId)}')">💳 അടയ്ക്കുക</button></td>`;
+              } else {
+                payBtnHtml = `<td><button type="button" class="btn btn-outline btn-sm" onclick="selectOnlyPubFund('${esc(f.fundId)}')">🎁 സംഭാവന</button></td>`;
+              }
+            } else {
+              payBtnHtml = '<td><span class="badge badge-gray">അവസാനിച്ചു</span></td>';
+            }
+          }
+          return `<tr><td><b>${esc(f.fundName)}</b>${f.dueDate ? `<br><span style="font-size:0.72rem;color:var(--muted)">അവസാന തീയതി: ${esc(f.dueDate)}</span>` : ''}</td><td>${f.fundType === 'FIXED_ALL' ? '₹' + f.targetAmount : 'ഇഷ്ടമുള്ള തുക'}</td><td style="color:var(--primary);font-weight:700;">₹${f.paidAmount}</td><td style="color:${f.remainingAmount>0?'var(--danger)':'var(--primary)'};font-weight:700;">${f.remainingAmount > 0 ? '₹' + f.remainingAmount : '✓'}</td>${payBtnHtml}</tr>`;
+        }).join('') + '</tbody></table>';
     } else fCard.classList.add('hidden');
 
     const allowRec = s.publicReceiptDownload !== false;
     document.getElementById('pubReceiptsWrap').innerHTML = '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>വിവരം</th><th>തുക</th>' + (allowRec ? '<th>രസീത്</th>' : '') + '</tr></thead><tbody>' +
       (d.recentReceipts.length === 0 ? `<tr><td colspan="${allowRec?5:4}">രസീതുകളില്ല.</td></tr>` : d.recentReceipts.map(r => `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.items.map(it => /^\d{4}-\d{2}$/.test(it) ? formatYM(it) : it).join(', '))}</td><td><b>₹${r.total}</b></td>${allowRec ? `<td><button type="button" class="btn btn-outline btn-sm" onclick="openPublicReceipt('${esc(r.receiptNo)}')">🧾 രസീത്</button></td>` : ''}</tr>`).join('')) + '</tbody></table>';
+  }
+
+  function renderPubUpiSelector(d, s, openFunds) {
+    const upiCard = document.getElementById('pubUpiCard');
+    const listWrap = document.getElementById('pubPaySelectorList');
+    const hasMonthlyDue = Number(d.monthlyPendingTotal || 0) > 0;
+    const hasPayable = hasMonthlyDue || (openFunds && openFunds.length > 0);
+    if (!s || !s.upiId || !hasPayable) {
+      upiCard.classList.add('hidden');
+      return;
+    }
+    upiCard.classList.remove('hidden');
+    document.getElementById('pubUpiUtr').value = '';
+    const selectAllBtn = document.getElementById('pubSelectAllDuesBtn');
+    if (selectAllBtn) selectAllBtn.classList.toggle('hidden', !(d.totalPending > 0));
+
+    const rows = [];
+    if (hasMonthlyDue) {
+      rows.push(`<div class="upi-pay-row">
+        <input type="checkbox" class="pub-pay-chk" id="pubPayMonthlyChk" data-kind="MONTHLY" data-ref="Monthly" data-label="മാസവരി കുടിശ്ശിക" checked onchange="recalcPubUpiPayment()" />
+        <div style="flex:1; min-width:150px;"><b>📅 മാസവരി കുടിശ്ശിക</b><div style="font-size:0.73rem; color:var(--muted);">ബാക്കി: ₹${d.monthlyPendingTotal}</div></div>
+        <input type="number" min="1" class="pub-pay-amt" id="pubPayMonthlyAmt" data-chk="pubPayMonthlyChk" value="${d.monthlyPendingTotal}" style="width:105px; padding:6px 8px; font-weight:700;" oninput="onPubPayAmtInput('pubPayMonthlyChk', this.value)" />
+      </div>`);
+    }
+    (openFunds || []).forEach(f => {
+      const isFixedDue = (f.fundType === 'FIXED_ALL' && f.remainingAmount > 0);
+      const chkId = 'pubPayFund_' + f.fundId;
+      const amtId = 'pubPayAmt_' + f.fundId;
+      const subText = isFixedDue
+        ? `ബാക്കി: ₹${f.remainingAmount}` + (f.dueDate ? ` • അവസാന തീയതി: ${f.dueDate}` : '')
+        : (f.fundType === 'FIXED_ALL' ? `അടച്ചത്: ₹${f.paidAmount} ✓ (കൂടുതൽ നൽകണമെങ്കിൽ തുക ചേർക്കാം)` : `ഇഷ്ടമുള്ള തുക / സംഭാവന` + (f.paidAmount > 0 ? ` (അടച്ചത് ₹${f.paidAmount})` : ''));
+      rows.push(`<div class="upi-pay-row" style="border-color:${isFixedDue ? '#fca5a5' : '#c4b5fd'}; background:${isFixedDue ? '#fffafa' : '#faf5ff'};">
+        <input type="checkbox" class="pub-pay-chk" id="${esc(chkId)}" data-kind="FUND" data-fid="${esc(f.fundId)}" data-ref="${esc(f.fundId)}" data-label="${esc(f.fundName)}" ${isFixedDue ? 'checked' : ''} onchange="recalcPubUpiPayment()" />
+        <div style="flex:1; min-width:150px;"><b>🎁 ${esc(f.fundName)}</b><div style="font-size:0.73rem; color:var(--muted);">${esc(subText)}</div></div>
+        <input type="number" min="1" class="pub-pay-amt" id="${esc(amtId)}" data-chk="${esc(chkId)}" value="${isFixedDue ? f.remainingAmount : ''}" placeholder="തുക ₹" style="width:105px; padding:6px 8px; font-weight:700;" oninput="onPubPayAmtInput('${esc(chkId)}', this.value)" />
+      </div>`);
+    });
+    listWrap.innerHTML = rows.join('');
+    recalcPubUpiPayment();
+  }
+
+  function onPubPayAmtInput(chkId, val) {
+    const chk = document.getElementById(chkId);
+    if (chk) chk.checked = Number(val || 0) > 0;
+    recalcPubUpiPayment();
+  }
+
+  function selectOnlyPubFund(fid) {
+    document.querySelectorAll('.pub-pay-chk').forEach(c => { c.checked = false; });
+    const chk = document.getElementById('pubPayFund_' + fid);
+    const amtIn = document.getElementById('pubPayAmt_' + fid);
+    if (chk) chk.checked = true;
+    recalcPubUpiPayment();
+    const card = document.getElementById('pubUpiCard');
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('highlight');
+      setTimeout(() => card.classList.remove('highlight'), 1400);
+    }
+    if (amtIn && (!amtIn.value || Number(amtIn.value) <= 0)) {
+      setTimeout(() => amtIn.focus(), 300);
+      toast('ഈ ഫണ്ടിലേക്ക് അയക്കേണ്ട തുക നൽകുക.');
+    }
+  }
+
+  function selectAllPubDues() {
+    const d = STATE.lastMemberLedger; if (!d) return;
+    document.querySelectorAll('.pub-pay-chk').forEach(c => {
+      if (c.dataset.kind === 'MONTHLY') {
+        c.checked = d.monthlyPendingTotal > 0;
+        const inp = document.getElementById('pubPayMonthlyAmt');
+        if (inp) inp.value = d.monthlyPendingTotal;
+      } else {
+        const fs = (d.fundStatuses || []).find(x => x.fundId === c.dataset.fid);
+        const hasDue = !!(fs && fs.fundType === 'FIXED_ALL' && fs.remainingAmount > 0);
+        c.checked = hasDue;
+        const inp = document.getElementById('pubPayAmt_' + c.dataset.fid);
+        if (inp) inp.value = hasDue ? fs.remainingAmount : '';
+      }
+    });
+    recalcPubUpiPayment();
+  }
+
+  function getSelectedPubPaySummary() {
+    const items = [];
+    let total = 0;
+    const refs = [];
+    document.querySelectorAll('.pub-pay-chk:checked').forEach(c => {
+      const inp = document.querySelector(`.pub-pay-amt[data-chk="${c.id}"]`);
+      const amt = Math.round(Number(inp ? inp.value : 0));
+      if (amt > 0) {
+        total += amt;
+        items.push({ kind: c.dataset.kind, ref: c.dataset.ref, label: c.dataset.label, amount: amt });
+        refs.push(c.dataset.ref);
+      }
+    });
+    return { items, total, refs };
+  }
+
+  function recalcPubUpiPayment() {
+    const d = STATE.lastMemberLedger;
+    const s = (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    if (!d || !s.upiId) return;
+    const m = d.member;
+    const sel = getSelectedPubPaySummary();
+    const actArea = document.getElementById('pubUpiActionArea');
+    const emptyMsg = document.getElementById('pubUpiEmptyMsg');
+    if (sel.total <= 0) {
+      actArea.classList.add('hidden');
+      emptyMsg.classList.remove('hidden');
+      return;
+    }
+    actArea.classList.remove('hidden');
+    emptyMsg.classList.add('hidden');
+
+    const tnNote = (m.memberId + ' ' + sel.refs.join(' ')).slice(0, 48);
+    const upiUrl = `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.mahalluName || 'Pookkattiri Mahallu')}&am=${sel.total}&cu=INR&tn=${encodeURIComponent(tnNote)}`;
+    const qb = document.getElementById('pubUpiQr');
+    qb.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(qb, { text: upiUrl, width: 112, height: 112, correctLevel: QRCode.CorrectLevel.M });
+    }
+    const itemsTxt = sel.items.map(it => `${it.label}: ₹${it.amount}`).join(' + ');
+    document.getElementById('pubUpiDetails').innerHTML = `<div>UPI ID: <b>${esc(s.upiId)}</b></div><div>തിരഞ്ഞെടുത്തത്: <b>${esc(itemsTxt)}</b></div><div style="font-size:1rem;color:var(--primary);margin-top:3px;">ആകെ അയക്കേണ്ട തുക: <b>₹${sel.total}</b></div>`;
+    document.getElementById('pubUpiPayBtn').href = upiUrl;
+
+    const waDigits = String(s.officeWhatsapp || s.officePhone || '').replace(/\D/g, '').slice(-10);
+    const waBtn = document.getElementById('pubUpiWaBtn');
+    if (waBtn) waBtn.classList.toggle('hidden', waDigits.length !== 10);
+  }
+
+  function copyPubUpiId() {
+    const s = (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    if (!s.upiId) return;
+    navigator.clipboard.writeText(s.upiId).then(() => toast('UPI ID കോപ്പി ചെയ്തു: ' + s.upiId)).catch(() => toast('UPI ID: ' + s.upiId));
+  }
+
+  function notifyOfficePaymentWA() {
+    const d = STATE.lastMemberLedger;
+    const s = (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    if (!d) return;
+    const waDigits = String(s.officeWhatsapp || s.officePhone || '').replace(/\D/g, '').slice(-10);
+    if (waDigits.length !== 10) return toast('മഹല്ല് ഓഫീസ് വാട്സ്ആപ്പ് നമ്പർ സെറ്റിംഗ്സിൽ ചേർത്തിട്ടില്ല.');
+    const sel = getSelectedPubPaySummary();
+    if (sel.total <= 0) return toast('കുറഞ്ഞത് ഒരു ഇനമെങ്കിലും തിരഞ്ഞെടുത്ത് തുക നൽകുക.');
+    const m = d.member;
+    const utr = (document.getElementById('pubUpiUtr').value || '').trim();
+    const lines = sel.items.map(it => `• ${it.label}: ₹${it.amount}`).join('
+');
+    const msg = `അസ്സലാമു അലൈക്കും,
+*${s.mahalluName || 'പൂക്കാട്ടിരി മഹല്ല്'}* — ഓൺലൈൻ പെയ്മെന്റ് വിവരം:
+
+👤 മെമ്പർ: *${m.memberName}* (${m.memberId})
+🏠 വീട്ടുപേര്: ${m.houseName || '-'}${m.wardArea ? ' (' + m.wardArea + ')' : ''}
+
+*അടച്ച ഇനങ്ങൾ:*
+${lines}
+💰 ആകെ തുക: *₹${sel.total}*` + (utr ? `
+🔢 UTR / Ref: *${utr}*` : '') + `
+
+_(പെയ്മെന്റ് സ്ക്രീൻഷോട്ട് ഇതോടൊപ്പം അയക്കുന്നു.)_`;
+    openWA(`https://wa.me/91${waDigits}?text=${encodeURIComponent(msg)}`);
   }
 
   function openMemberPinModal() {
@@ -1387,7 +1614,7 @@
 
   /* ==================== ADMIN LOGIN & NAVIGATION ==================== */
   function openAdminGate() {
-    if (STATE.admUser && STATE.admPass) {
+    if (STATE.sessionToken && STATE.adminData) {
       const admSec = document.getElementById('adminSection');
       const goingAdmin = admSec.classList.contains('hidden');
       document.getElementById('publicSection').classList.toggle('hidden', goingAdmin);
@@ -1404,10 +1631,14 @@
     const u = document.getElementById('admUserIn').value.trim(), p = document.getElementById('admPassIn').value.trim();
     if (!u || !p) return toast('യൂസർനെയിമും പാസ്‌വേഡും നൽകുക.');
     try {
-      const res = await apiCall('adminLogin', { username: u, password: p }, 'അഡ്മിൻ പാനൽ തുറക്കുന്നു...');
-      STATE.admUser = u; STATE.admPass = p; STATE.adminData = res.data;
+      const res = await apiCall('adminLogin', { username: u, password: p }, 'സുരക്ഷിത ലോഗിൻ പരിശോധിക്കുന്നു...');
+      STATE.admUser = u; STATE.sessionToken = res.sessionToken || ''; STATE.adminData = res.data;
+      document.getElementById('admPassIn').value = '';
       safeSet('mh_last_adm_user', u);
-      safeSet('mh_adm_sess', JSON.stringify({ u: btoa(unescape(encodeURIComponent(u))), p: btoa(unescape(encodeURIComponent(p))), ts: Date.now() }));
+      safeDel('mh_adm_sess'); // remove legacy password cache if any
+      if (STATE.sessionToken) {
+        safeSet('mh_adm_token', JSON.stringify({ t: STATE.sessionToken, u: u, ts: Date.now() }));
+      }
       closeModal('adminLoginModal');
       document.getElementById('publicSection').classList.add('hidden');
       document.getElementById('adminSection').classList.remove('hidden');
@@ -1417,18 +1648,22 @@
   }
 
   function logoutAdmin() {
-    STATE.admUser = ''; STATE.admPass = ''; STATE.adminData = null;
-    safeDel('mh_adm_sess');
+    const tok = STATE.sessionToken;
+    STATE.admUser = ''; STATE.sessionToken = ''; STATE.adminData = null;
+    safeDel('mh_adm_token'); safeDel('mh_adm_sess');
+    if (tok) apiCall('adminLogout', { sessionToken: tok }, '', true).catch(() => {});
     document.getElementById('adminSection').classList.add('hidden');
     document.getElementById('publicSection').classList.remove('hidden');
     document.getElementById('adminToggleBtn').textContent = '🔒';
+    toast('സുരക്ഷിതമായി ലോഗ് ഔട്ട് ചെയ്തു.');
   }
 
   async function refreshAdminData(silent = false) {
-    if (!STATE.admUser) return;
+    if (!STATE.sessionToken) return;
     try {
       const res = await apiCall('getAdminData', {}, 'പുതുക്കുന്നു...', silent);
       STATE.adminData = res.data;
+      STATE.recSearchRows = null;
       hydrateAdminUI();
     } catch (e) {}
   }
@@ -1465,15 +1700,25 @@
   function hydrateAdminUI() {
     const d = STATE.adminData; if (!d) return;
     STATE.memberMap = new Map(); STATE.receiptMap = new Map(); STATE.fundMap = new Map();
+    const fundsArr = d.funds || [];
+    fundsArr.forEach(f => STATE.fundMap.set(f.fundId, f));
     (d.members || []).forEach(m => {
       m._q = [m.memberId, m.memberName, m.relationName, m.houseName, m.wardArea, m.mobile].join(' ').toLowerCase();
+      if (!m.fundStatuses) {
+        const fp = m.fundPaid || {};
+        m.fundStatuses = fundsArr.map(f => {
+          const paidAmt = Number(fp[f.fundId] || 0);
+          const rem = (f.fundType === 'FIXED_ALL' && f.status === 'Active' && m.status === 'Active')
+            ? Math.max(0, Number(f.targetAmount || 0) - paidAmt) : 0;
+          return { fundId: f.fundId, fundName: f.fundName, fundType: f.fundType, targetAmount: f.targetAmount, paidAmount: paidAmt, remainingAmount: rem };
+        });
+      }
       STATE.memberMap.set(m.memberId, m);
     });
     (d.allReceipts || []).forEach(r => {
       r._q = [r.receiptNo, r.memberId, r.memberName, r.houseName, r.wardArea, r.mobile].join(' ').toLowerCase();
       STATE.receiptMap.set(r.receiptNo, r);
     });
-    (d.funds || []).forEach(f => STATE.fundMap.set(f.fundId, f));
 
     STATE.pubInfo = { settings: d.settings, publicNotices: (d.notices || []).filter(n => n.status === 'Active' && n.target === 'PUBLIC') };
     applyHeaderAndPublicUI(d.settings);
@@ -1560,25 +1805,55 @@
   }
   function renderPendingTable() {
     const list = getFilteredPending();
+    const lim = STATE.limits.pending || 100;
+    const shown = list.slice(0, lim);
     let html = `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">കുടിശ്ശികയുള്ളവർ: <b>${list.length}</b> പേർ</div><table><thead><tr><th>ID</th><th>മെമ്പർ & വീട്ടുപേര്</th><th>വാർഡ്</th><th>മാസവരി ബാക്കി</th><th>പ്രത്യേക ഫണ്ട്</th><th>ആകെ</th><th>ആക്ഷൻ</th></tr></thead><tbody>`;
     if (list.length === 0) html += '<tr><td colspan="7">കുടിശ്ശികയുള്ളവർ ആരുമില്ല! ✓</td></tr>';
-    else list.slice(0, 120).forEach(m => {
+    else shown.forEach(m => {
       html += `<tr><td><b>${esc(m.memberId)}</b></td><td><b>${esc(m.memberName)}</b>${m.relationName ? ` <span style="font-size:0.74rem;color:var(--muted)">(${esc(m.relationName)})</span>` : ''}<br><span style="font-size:0.75rem;color:#065f46;">🏠 ${esc(m.houseName || '-')} • 📱 ${esc(m.mobile || 'ഇല്ല')}</span></td><td>${esc(m.wardArea || '-')}</td><td style="color:var(--danger);">₹${m.monthlyPendingTotal}</td><td style="color:var(--info);">₹${m.specialPendingTotal}</td><td><b style="color:var(--danger);">₹${m.totalPending}</b></td><td class="btn-row">${STATE.adminData.currentAdmin.perms.canCollect ? `<button type="button" class="btn btn-primary btn-sm" onclick="quickCollect('${esc(m.memberId)}')">പിരിവ്</button>` : ''}${m.mobile ? `<button type="button" class="btn btn-wa btn-sm" onclick="sendQuickDueWA('${esc(m.memberId)}')">💬</button>` : ''}</td></tr>`;
     });
-    document.getElementById('pendingTableWrap').innerHTML = html + '</tbody></table>';
+    document.getElementById('pendingTableWrap').innerHTML = html + '</tbody></table>' + buildPagerBar(shown.length, list.length, 'pending', 100);
   }
 
-  function renderRecentReceipts() {
+  function renderRecentReceipts(allowServerSearch = false) {
+    const d = STATE.adminData; if (!d) return;
     const q = (document.getElementById('recSearch').value || '').trim().toLowerCase();
-    const canDel = STATE.adminData.currentAdmin.perms.canDelete;
-    const list = (STATE.adminData.allReceipts || []).filter(r => !q || r._q.includes(q)).slice(0, 50);
-    let html = '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>മെമ്പർ</th><th>വിവരം</th><th>തുക</th><th>കൈപ്പറ്റിയത്</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+    const canDel = d.currentAdmin.perms.canDelete;
+
+    if (d.receiptsTruncated && q && allowServerSearch) {
+      const seq = ++STATE.recQuerySeq;
+      document.getElementById('recentRecWrap').innerHTML = '<div style="font-size:0.82rem;color:var(--primary);padding:10px;">🔍 എല്ലാ രസീതുകളിലും തിരയുന്നു...</div>';
+      apiCall('queryReceipts', { period: 'all', search: q }, '', true).then(res => {
+        if (seq !== STATE.recQuerySeq) return;
+        const rows = (res.data && res.data.receipts) || [];
+        rows.forEach(r => STATE.receiptMap.set(r.receiptNo, r));
+        STATE.recSearchRows = rows; STATE.recSearchQuery = q;
+        drawReceiptsListHTML(rows, canDel, true);
+      }).catch(() => {});
+      return;
+    }
+
+    if (!q) { STATE.recSearchRows = null; STATE.recSearchQuery = ''; }
+    const base = (d.receiptsTruncated && q && STATE.recSearchRows && STATE.recSearchQuery === q)
+      ? STATE.recSearchRows
+      : (d.allReceipts || []).filter(r => !q || r._q.includes(q));
+    drawReceiptsListHTML(base, canDel, !!q);
+  }
+
+  function drawReceiptsListHTML(list, canDel, isSearch) {
+    const d = STATE.adminData;
+    const lim = STATE.limits.rec || 50;
+    const shown = list.slice(0, lim);
+    const truncNote = (d && d.receiptsTruncated && !isSearch)
+      ? `<div style="font-size:0.74rem;color:var(--muted);margin-bottom:6px;">ആകെ <b>${d.stats.totalReceiptsCount}</b> രസീതുകളിൽ സമീപകാല <b>${(d.allReceipts||[]).length}</b> എണ്ണം കാണിക്കുന്നു (പഴയവ തിരയാൻ മുകളിൽ ടൈപ്പ് ചെയ്യുക).</div>`
+      : '';
+    let html = truncNote + '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>മെമ്പർ</th><th>വിവരം</th><th>തുക</th><th>കൈപ്പറ്റിയത്</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
     if (list.length === 0) html += '<tr><td colspan="7">രസീതുകളില്ല.</td></tr>';
-    else list.forEach(r => {
+    else shown.forEach(r => {
       const items = [...(r.months || []).map(formatYM), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : []), ...(r.funds || []).map(f => f.fundName + ' ₹' + f.amount)].join(', ');
       html += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td><b>${esc(r.memberName)}</b> (${esc(r.memberId)})<br><span style="font-size:0.73rem;color:var(--muted)">${esc(r.houseName || '')}</span></td><td style="font-size:0.76rem;">${esc(items)}</td><td><b>₹${r.total}</b></td><td style="font-size:0.75rem;">${esc(r.collectedBy)}${r.collectedRole ? ` (${esc(r.collectedRole)})` : ''}</td><td class="btn-row"><button type="button" class="btn btn-primary btn-sm" onclick="openSavedReceipt('${esc(r.receiptNo)}')">🧾 രസീത്</button>${canDel ? `<button type="button" class="btn btn-danger btn-sm" onclick="cancelReceipt('${esc(r.receiptNo)}')">റദ്ദാക്കുക</button>` : ''}</td></tr>`;
     });
-    document.getElementById('recentRecWrap').innerHTML = html + '</tbody></table>';
+    document.getElementById('recentRecWrap').innerHTML = html + '</tbody></table>' + buildPagerBar(shown.length, list.length, 'rec', 50);
   }
 
   async function cancelReceipt(recNo) {
@@ -1723,18 +1998,26 @@
   }
 
   /* ==================== RECEIPT MODAL ==================== */
-  function openSavedReceipt(recNo) {
-    const r = STATE.receiptMap.get(recNo); if (!r) return;
-    const m = STATE.memberMap.get(r.memberId);
-    const obj = {
-      receiptNo: r.receiptNo, date: r.date, memberId: r.memberId, memberName: r.memberName,
-      relationName: r.relationName, houseName: r.houseName, wardArea: r.wardArea, mobile: r.mobile,
-      months: r.months || [], funds: r.funds || [], oldBalancePay: r.oldBalancePaid || 0,
-      totalAmount: r.total, mode: r.mode, collectedBy: r.collectedBy, collectedRole: r.collectedRole,
-      remainingPending: m ? m.totalPending : 0
-    };
-    STATE.lastReceipt = obj;
-    openReceiptModal(obj, false);
+  async function openSavedReceipt(recNo) {
+    const r = STATE.receiptMap.get(recNo) || (STATE.filteredRepRows || []).find(x => x.receiptNo === recNo);
+    if (r) {
+      const m = STATE.memberMap.get(r.memberId);
+      const obj = {
+        receiptNo: r.receiptNo, date: r.date, memberId: r.memberId, memberName: r.memberName,
+        relationName: r.relationName, houseName: r.houseName, wardArea: r.wardArea, mobile: r.mobile,
+        months: r.months || [], funds: r.funds || [], oldBalancePay: r.oldBalancePaid || 0,
+        totalAmount: r.total, mode: r.mode, collectedBy: r.collectedBy, collectedRole: r.collectedRole,
+        remainingPending: m ? m.totalPending : 0
+      };
+      STATE.lastReceipt = obj;
+      openReceiptModal(obj, false);
+      return;
+    }
+    try {
+      const res = await apiCall('getReceiptByNo', { receiptNo: recNo }, 'രസീത് എടുക്കുന്നു...');
+      STATE.lastReceipt = res.receipt;
+      openReceiptModal(res.receipt, false);
+    } catch (e) {}
   }
 
   function openPublicReceipt(recNo) {
@@ -2047,14 +2330,16 @@
     const list = getEligibleForReminder(mode, ward, q);
     if (!STATE.sentMap[mode]) STATE.sentMap[mode] = new Set();
     const sent = STATE.sentMap[mode];
+    const lim = STATE.limits.rem || 100;
+    const shown = list.slice(0, lim);
     let html = `<div style="font-size:0.8rem;color:var(--muted);margin-bottom:7px;">ആകെ: <b>${list.length}</b> പേർ • അയച്ചത്: <b>${list.filter(m => sent.has(m.memberId)).length}</b></div><table><thead><tr><th>മെമ്പർ & വീട്ടുപേര്</th><th>വാർഡ്</th><th>തുക</th><th>വാട്സ്ആപ്പ്</th></tr></thead><tbody>`;
     if (list.length === 0) html += '<tr><td colspan="4">പട്ടിക ശൂന്യമാണ്.</td></tr>';
-    else list.slice(0, 100).forEach(m => {
+    else shown.forEach(m => {
       const isSent = sent.has(m.memberId);
       const amtVal = mode === 'pending' ? '₹' + m.monthlyPendingTotal : mode === 'pin' ? ('PIN: ' + m.memberPin) : mode.startsWith('FUND:') ? (() => { const fs = (m.fundStatuses || []).find(x => x.fundId === mode.slice(5)); return fs && fs.remainingAmount > 0 ? '₹' + fs.remainingAmount : '-'; })() : '₹' + m.monthlyRate;
       html += `<tr><td><b>${esc(m.memberName)}</b> (${esc(m.memberId)})<br><span style="font-size:0.74rem;color:var(--muted)">🏠 ${esc(m.houseName||'-')} • 📱 ${esc(m.mobile||'നമ്പർ ഇല്ല')}</span></td><td>${esc(m.wardArea||'-')}</td><td><b>${esc(amtVal)}</b></td><td>${m.mobile.length===10 ? `<button type="button" class="btn ${isSent?'btn-secondary':'btn-wa'} btn-sm" onclick="sendSingleRem('${esc(m.memberId)}','${esc(mode)}')">${isSent?'അയച്ചു ✓':'💬 അയക്കുക'}</button>` : '<span class="badge badge-red">നമ്പർ ഇല്ല</span>'}</td></tr>`;
     });
-    document.getElementById('remListWrap').innerHTML = html + '</tbody></table>';
+    document.getElementById('remListWrap').innerHTML = html + '</tbody></table>' + buildPagerBar(shown.length, list.length, 'rem', 100);
   }
   function sendSingleRem(mid, mode) {
     const m = STATE.memberMap.get(mid); if (!m || m.mobile.length !== 10) return;
@@ -2121,11 +2406,50 @@
     document.getElementById('repToBox').classList.toggle('hidden', p !== 'custom');
     renderCollectionReport();
   }
+  function describeReceiptItemsByCat(r, cat) {
+    if (cat === 'MONTHLY') return (r.months || []).map(formatYM).join(', ');
+    if (cat === 'OLD_BALANCE') return 'മുൻകുടിശ്ശിക';
+    if (cat === 'ALL_FUNDS') return (r.funds || []).map(f => f.fundName + ' ₹' + f.amount).join(', ');
+    if (cat && cat.startsWith('FUND:')) {
+      const fid = cat.slice(5);
+      return (r.funds || []).filter(f => f.fundId === fid).map(f => f.fundName + ' ₹' + f.amount).join(', ');
+    }
+    return [...(r.months || []).map(formatYM), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : []), ...(r.funds || []).map(f => f.fundName + ' ₹' + f.amount)].join(', ');
+  }
+
+  function drawCollectionReportTable() {
+    const rows = STATE.filteredRepRows || [];
+    const lim = STATE.limits.rep || 100;
+    const shown = rows.slice(0, lim);
+    document.getElementById('repTableWrap').innerHTML = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>മെമ്പർ & വീട്ടുപേര്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>' +
+      (rows.length === 0 ? '<tr><td colspan="7">രേഖകളില്ല.</td></tr>' : shown.map(r => `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.memberName)} (${esc(r.memberId)})<br><span style="font-size:0.72rem;color:var(--muted)">${esc(r.houseName||'')}</span></td><td style="font-size:0.76rem;">${esc(r.filteredDesc)}</td><td>${esc(r.mode)}</td><td><b>₹${r.filteredAmt}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openSavedReceipt('${esc(r.receiptNo)}')">🧾</button></td></tr>`).join('')) + '</tbody></table>' + buildPagerBar(shown.length, rows.length, 'rep', 100);
+  }
+
   function renderCollectionReport() {
     const d = STATE.adminData; if (!d) return;
+    STATE.limits.rep = 100;
     const p = document.getElementById('repPeriod').value, mV = document.getElementById('repMonth').value, yV = document.getElementById('repYear').value;
     const fV = document.getElementById('repFrom').value, tV = document.getElementById('repTo').value;
     const w = document.getElementById('repWard').value, md = document.getElementById('repMode').value, cat = document.getElementById('repCategory').value;
+
+    if (d.receiptsTruncated) {
+      const seq = ++STATE.repQuerySeq;
+      document.getElementById('repTableWrap').innerHTML = '<div style="font-size:0.84rem;color:var(--primary);padding:12px;">📊 പൂർണ്ണ റിപ്പോർട്ട് സെർവറിൽ നിന്ന് എടുക്കുന്നു...</div>';
+      apiCall('queryReceipts', { period: p, month: mV, year: yV, from: fV, to: tV, ward: w, mode: md, category: cat }, '', true).then(res => {
+        if (seq !== STATE.repQuerySeq) return;
+        const rd = res.data || {};
+        const rows = (rd.receipts || []).map(r => {
+          STATE.receiptMap.set(r.receiptNo, r);
+          return { ...r, filteredAmt: r.filteredAmt !== undefined ? r.filteredAmt : r.total, filteredDesc: describeReceiptItemsByCat(r, cat) };
+        });
+        STATE.filteredRepRows = rows;
+        document.getElementById('repSumTotal').textContent = '₹' + (rd.totalAmount || 0);
+        document.getElementById('repSumModes').textContent = `Cash ₹${rd.cashTotal || 0} | UPI ₹${rd.upiTotal || 0} | Bank ₹${rd.bankTotal || 0}`;
+        document.getElementById('repRecCount').textContent = rd.totalCount || rows.length;
+        drawCollectionReportTable();
+      }).catch(() => {});
+      return;
+    }
 
     const rows = [];
     (d.allReceipts || []).forEach(r => {
@@ -2136,27 +2460,23 @@
       if (md && r.mode !== md) return;
 
       let amt = r.total;
-      let itemsDesc = [...(r.months || []).map(formatYM), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : []), ...(r.funds || []).map(f => f.fundName + ' ₹' + f.amount)].join(', ');
       if (cat === 'MONTHLY') {
         if (!r.months || r.months.length === 0) return;
         const fundSum = (r.funds || []).reduce((a, f) => a + f.amount, 0);
         amt = r.total - fundSum - (r.oldBalancePaid || 0);
-        itemsDesc = r.months.map(formatYM).join(', ');
       } else if (cat === 'OLD_BALANCE') {
         if (!(r.oldBalancePaid > 0)) return;
-        amt = r.oldBalancePaid; itemsDesc = 'മുൻകുടിശ്ശിക';
+        amt = r.oldBalancePaid;
       } else if (cat === 'ALL_FUNDS') {
         if (!r.funds || r.funds.length === 0) return;
         amt = r.funds.reduce((a, f) => a + f.amount, 0);
-        itemsDesc = r.funds.map(f => f.fundName + ' ₹' + f.amount).join(', ');
       } else if (cat.startsWith('FUND:')) {
         const fid = cat.slice(5);
         const matchF = (r.funds || []).filter(f => f.fundId === fid);
         if (matchF.length === 0) return;
         amt = matchF.reduce((a, f) => a + f.amount, 0);
-        itemsDesc = matchF.map(f => f.fundName + ' ₹' + f.amount).join(', ');
       }
-      rows.push({ ...r, filteredAmt: amt, filteredDesc: itemsDesc });
+      rows.push({ ...r, filteredAmt: amt, filteredDesc: describeReceiptItemsByCat(r, cat) });
     });
 
     STATE.filteredRepRows = rows;
@@ -2165,9 +2485,7 @@
     document.getElementById('repSumTotal').textContent = '₹' + tot;
     document.getElementById('repSumModes').textContent = `Cash ₹${cash} | UPI ₹${upi} | Bank ₹${bank}`;
     document.getElementById('repRecCount').textContent = rows.length;
-
-    document.getElementById('repTableWrap').innerHTML = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>മെമ്പർ & വീട്ടുപേര്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>' +
-      (rows.length === 0 ? '<tr><td colspan="7">രേഖകളില്ല.</td></tr>' : rows.slice(0, 120).map(r => `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.memberName)} (${esc(r.memberId)})<br><span style="font-size:0.72rem;color:var(--muted)">${esc(r.houseName||'')}</span></td><td style="font-size:0.76rem;">${esc(r.filteredDesc)}</td><td>${esc(r.mode)}</td><td><b>₹${r.filteredAmt}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openSavedReceipt('${esc(r.receiptNo)}')">🧾</button></td></tr>`).join('')) + '</tbody></table>';
+    drawCollectionReportTable();
   }
 
   function renderFundSummaryReport() {
@@ -2217,10 +2535,12 @@
   function renderMembersList() {
     const list = getFilteredSortedMembers();
     const perms = STATE.adminData.currentAdmin.perms;
-    document.getElementById('membersCountLine').innerHTML = `ആകെ കാണിക്കുന്നത്: <b>${list.length}</b> മെമ്പർമാർ`;
+    const lim = STATE.limits.members || 100;
+    const shown = list.slice(0, lim);
+    document.getElementById('membersCountLine').innerHTML = `ആകെ കണ്ടെത്തിയത്: <b>${list.length}</b> മെമ്പർമാർ (കാണിക്കുന്നത്: ${shown.length})`;
     const wrap = document.getElementById('membersListWrap');
     if (list.length === 0) { wrap.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">മെമ്പർമാരെ കണ്ടെത്തിയില്ല.</div>'; return; }
-    wrap.innerHTML = list.slice(0, 100).map(m => {
+    wrap.innerHTML = shown.map(m => {
       const isArch = m.status === 'Archived';
       return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:9px;background:${isArch?'#f9fafb':'#fff'};">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
@@ -2244,7 +2564,7 @@
           </div>
         </div>
       </div>`;
-    }).join('');
+    }).join('') + buildPagerBar(shown.length, list.length, 'members', 100);
   }
   function openMemRepTab(mid) { activateAdminTabByKey('reports'); loadRepMember(mid); }
   function fillRandomMemberPin() { document.getElementById('mmPin').value = String(Math.floor(1000 + Math.random() * 9000)); }
@@ -2558,9 +2878,11 @@
       }, 'സേവ് ചെയ്യുന്നു...');
       if (res.updatedSelf) {
         STATE.admUser = newU;
-        if (newP) STATE.admPass = newP;
         safeSet('mh_last_adm_user', STATE.admUser);
-        safeSet('mh_adm_sess', JSON.stringify({ u: btoa(unescape(encodeURIComponent(STATE.admUser))), p: btoa(unescape(encodeURIComponent(STATE.admPass))), ts: Date.now() }));
+        if (res.newSessionToken) {
+          STATE.sessionToken = res.newSessionToken;
+          safeSet('mh_adm_token', JSON.stringify({ t: STATE.sessionToken, u: STATE.admUser, ts: Date.now() }));
+        }
       }
       closeModal('adminAccountModal'); toast(res.message); await refreshAdminData();
     } catch (e) {}
@@ -2733,18 +3055,21 @@
       safeSet('mh_pub_cache', JSON.stringify(res.data));
     }).catch(() => {});
 
-    // Restore admin or member session
+    // Restore admin session via secure server-issued Session Token (never stores password!)
     try {
-      const as = JSON.parse(safeGet('mh_adm_sess') || 'null');
-      if (as && as.u && as.p && (Date.now() - as.ts < 5 * 24 * 60 * 60 * 1000)) {
-        const u = decodeURIComponent(escape(atob(as.u))), p = decodeURIComponent(escape(atob(as.p)));
-        apiCall('adminLogin', { username: u, password: p }, '', true).then(res => {
-          STATE.admUser = u; STATE.admPass = p; STATE.adminData = res.data;
+      safeDel('mh_adm_sess'); // purge any legacy credential storage
+      const tokObj = JSON.parse(safeGet('mh_adm_token') || 'null');
+      if (tokObj && tokObj.t && (Date.now() - Number(tokObj.ts || 0) < 7 * 24 * 60 * 60 * 1000)) {
+        STATE.sessionToken = tokObj.t;
+        STATE.admUser = tokObj.u || '';
+        apiCall('getAdminData', { sessionToken: tokObj.t }, '', true).then(res => {
+          STATE.adminData = res.data;
+          STATE.admUser = (res.data.currentAdmin && res.data.currentAdmin.username) || STATE.admUser;
           document.getElementById('publicSection').classList.add('hidden');
           document.getElementById('adminSection').classList.remove('hidden');
           document.getElementById('adminToggleBtn').textContent = '🌐';
           hydrateAdminUI();
-        }).catch(() => safeDel('mh_adm_sess'));
+        }).catch(() => { STATE.sessionToken = ''; STATE.admUser = ''; safeDel('mh_adm_token'); });
       } else {
         const ms = JSON.parse(safeGet('mh_mem_auth') || 'null');
         if (ms && ms.q && ms.p) {
