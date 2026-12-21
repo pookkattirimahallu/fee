@@ -162,7 +162,30 @@
       #printReportArea th, #printReportArea td { border: 1px solid #999; padding: 5px 7px; }
       #printReportArea th { background: #ecfdf5 !important; -webkit-print-color-adjust: exact; }
     }
+    html.adm-boot #publicSection { display: none !important; }
+    html.adm-boot #adminSection { display: block !important; }
+    html.mem-boot #pubLoginCard { display: none !important; }
+    html.mem-boot #pubResult { display: block !important; }
+    .tpl-chip { display: inline-block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; font-weight: 600; margin: 2px 3px 2px 0; cursor: pointer; font-family: monospace; }
+    .tpl-chip:active { transform: scale(0.95); }
+    .tpl-card-head { cursor: pointer; font-weight: 700; font-size: 0.92rem; color: var(--primary); display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; }
+    .tpl-card-head::-webkit-details-marker { display: none; }
   </style>
+  <script>
+    (function () {
+      try {
+        var t = JSON.parse(localStorage.getItem('mh_adm_token') || 'null');
+        if (t && t.t && (Date.now() - Number(t.ts || 0) < 7 * 24 * 60 * 60 * 1000)) {
+          document.documentElement.classList.add('adm-boot');
+          return;
+        }
+        var m = JSON.parse(localStorage.getItem('mh_mem_auth') || 'null');
+        if (m && m.q && m.p) {
+          document.documentElement.classList.add('mem-boot');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
 
@@ -248,11 +271,13 @@
       <div id="pubResult" class="hidden">
         <div class="card">
           <div class="card-title">
-            <div>
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
               <span id="pubMemName">-</span>
-              <span id="pubMemId" class="badge badge-green" style="margin-left:6px;">-</span>
+              <span id="pubMemId" class="badge badge-green">-</span>
+              <span id="pubSyncStatus" class="badge badge-gray hidden" style="font-weight:500;"></span>
             </div>
             <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm" onclick="runMemberCheck(document.getElementById('pubYearSelect').value)">🔄 പുതുക്കുക</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="printMemberStatement(STATE.lastMemberLedger)">🖨️ PDF</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="exportMemberStatementCSV(STATE.lastMemberLedger)">📥 CSV</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openMemberPinModal()">🔑 PIN മാറ്റുക</button>
@@ -508,9 +533,90 @@
         </div>
 
         <div class="card">
+          <details id="tplEditorDetails">
+            <summary class="tpl-card-head">
+              <span>✏️ വ്യക്തിഗത & വാട്സ്ആപ്പ് ക്യൂ സന്ദേശങ്ങൾ എഡിറ്റ് ചെയ്യാം</span>
+              <span class="badge badge-blue">തുറക്കാൻ തൊടുക ▾</span>
+            </summary>
+            <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+              <div class="helper info" style="font-size:0.76rem; line-height:1.6;">
+                താഴെയുള്ള കോഡുകൾ (Placeholder) സന്ദേശത്തിൽ നൽകിയാൽ ഓരോ മെമ്പറുടെയും വിവരം തനിയെ ചേർന്നോളും <i>(ഏതെങ്കിലും ബോക്സിൽ ചേർക്കാൻ കോഡിൽ ഒരിക്കൽ തൊട്ടാൽ മതി)</i>:<br>
+                <span class="tpl-chip" onclick="insertTplToken('{NAME}')">{NAME}</span>പേര്
+                <span class="tpl-chip" onclick="insertTplToken('{ID}')">{ID}</span>ID
+                <span class="tpl-chip" onclick="insertTplToken('{HOUSE}')">{HOUSE}</span>വീട്ടുപേര്
+                <span class="tpl-chip" onclick="insertTplToken('{WARD}')">{WARD}</span>വാർഡ്
+                <span class="tpl-chip" onclick="insertTplToken('{MAHALLU}')">{MAHALLU}</span>മഹല്ല്
+                <span class="tpl-chip" onclick="insertTplToken('{MONTH}')">{MONTH}</span>മാസം
+                <span class="tpl-chip" onclick="insertTplToken('{RATE}')">{RATE}</span>മാസവരി
+                <span class="tpl-chip" onclick="insertTplToken('{DUE}')">{DUE}</span>കുടിശ്ശിക
+                <span class="tpl-chip" onclick="insertTplToken('{TOTAL_DUE}')">{TOTAL_DUE}</span>ആകെ ബാക്കി
+                <span class="tpl-chip" onclick="insertTplToken('{PENDING_LIST}')">{PENDING_LIST}</span>കുടിശ്ശിക വിവരം
+                <span class="tpl-chip" onclick="insertTplToken('{FUND_NAME}')">{FUND_NAME}</span>ഫണ്ട് പേര്
+                <span class="tpl-chip" onclick="insertTplToken('{FUND_DUE}')">{FUND_DUE}</span>ഫണ്ട് തുക
+                <span class="tpl-chip" onclick="insertTplToken('{DUE_DATE}')">{DUE_DATE}</span>അവസാന തീയതി
+                <span class="tpl-chip" onclick="insertTplToken('{MOBILE}')">{MOBILE}</span>മൊബൈൽ
+                <span class="tpl-chip" onclick="insertTplToken('{PIN}')">{PIN}</span>PIN
+                <span class="tpl-chip" onclick="insertTplToken('{LINK}')">{LINK}</span>ലിങ്ക്
+              </div>
+
+              <div class="field">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <label style="margin:0;">1. ⚠️ മാസവരി കുടിശ്ശിക സന്ദേശം</label>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:0.7rem;" onclick="previewRemTpl('pending')">👁️ പ്രിവ്യൂ</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;font-size:0.7rem;" onclick="resetRemTpl('due')">🔄 ഡിഫോൾട്ട്</button>
+                  </div>
+                </div>
+                <textarea id="dueRemTpl" rows="5" onfocus="STATE.lastFocusedTpl='dueRemTpl'"></textarea>
+              </div>
+
+              <div class="field">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <label style="margin:0;">2. 📢 പ്രതിമാസ മാസവരി ഓർമ്മപ്പെടുത്തൽ സന്ദേശം</label>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:0.7rem;" onclick="previewRemTpl('all')">👁️ പ്രിവ്യൂ</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;font-size:0.7rem;" onclick="resetRemTpl('monthly')">🔄 ഡിഫോൾട്ട്</button>
+                  </div>
+                </div>
+                <textarea id="monthlyRemTpl" rows="5" onfocus="STATE.lastFocusedTpl='monthlyRemTpl'"></textarea>
+              </div>
+
+              <div class="field">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <label style="margin:0;">3. 🎁 പ്രത്യേക പിരിവ് ഓർമ്മപ്പെടുത്തൽ സന്ദേശം</label>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:0.7rem;" onclick="previewRemTpl('fund')">👁️ പ്രിവ്യൂ</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;font-size:0.7rem;" onclick="resetRemTpl('fund')">🔄 ഡിഫോൾട്ട്</button>
+                  </div>
+                </div>
+                <textarea id="fundRemTpl" rows="5" onfocus="STATE.lastFocusedTpl='fundRemTpl'"></textarea>
+              </div>
+
+              <div class="field">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <label style="margin:0;">4. 🔑 രഹസ്യ PIN വിതരണ സന്ദേശം</label>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:0.7rem;" onclick="previewRemTpl('pin')">👁️ പ്രിവ്യൂ</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;font-size:0.7rem;" onclick="resetRemTpl('pin')">🔄 ഡിഫോൾട്ട്</button>
+                  </div>
+                </div>
+                <textarea id="pinRemTpl" rows="5" onfocus="STATE.lastFocusedTpl='pinRemTpl'"></textarea>
+              </div>
+
+              <div id="tplPreviewWrap" class="q-preview hidden" style="border-color:#6ee7b7;background:#ecfdf5;"></div>
+
+              <button type="button" class="btn btn-primary" style="width:100%;padding:11px;" onclick="saveTemplatesCloud()">💾 എല്ലാ സന്ദേശ ടെംപ്ലേറ്റുകളും സേവ് ചെയ്യുക</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
           <div class="card-title">
             <span>⚡ ഒറ്റ ക്ലിക്ക് വാട്സ്ആപ്പ് ക്യൂ & വ്യക്തിഗത ഓർമ്മപ്പെടുത്തൽ</span>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="clearSentTicks()">🔄 അയച്ചു ടിക്ക് മായ്ക്കുക</button>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openTplEditor()">✏️ മെസേജ് എഡിറ്റ്</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="clearSentTicks()">🔄 അയച്ചു ടിക്ക് മായ്ക്കുക</button>
+            </div>
           </div>
           <div class="bulk-wa-box">
             <div style="font-weight:700; font-size:0.88rem; color:var(--primary);">അവരവരുടെ പേരും കൃത്യമായ തുകയും ചേർത്ത് അയക്കുക:</div>
@@ -1058,6 +1164,7 @@
         <button type="button" id="rcWaBtn" class="btn btn-wa" onclick="shareReceiptToMemberWA()">💬 വാട്സ്ആപ്പിൽ അയക്കുക</button>
         <button type="button" class="btn btn-primary" onclick="shareReceiptImg()">🖼️ ഷെയർ</button>
         <button type="button" class="btn btn-outline" onclick="downloadReceiptImg()">⬇️ ഡൗൺലോഡ്</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('receiptModal')">← തിരികെ</button>
       </div>
     </div>
   </div>
@@ -1075,7 +1182,7 @@
           <div style="font-weight:700;" id="bqName">-</div>
           <div style="font-size:0.8rem; color:#065f46;" id="bqMeta">-</div>
         </div>
-        <div id="bqMsg" class="q-preview"></div>
+        <textarea id="bqMsg" class="q-preview" rows="7" style="width:100%; resize:vertical; max-height:220px; font-family:inherit;" title="അയക്കുന്നതിന് മുമ്പ് വേണമെങ്കിൽ ഇവിടെ തിരുത്താം"></textarea>
         <button type="button" id="bqSendBtn" class="btn btn-wa" style="width:100%; padding:12px; margin-bottom:8px;" onclick="sendCurrentBulkItem()">💬 അയക്കുക → അടുത്തയാൾ</button>
         <div class="btn-row" style="justify-content:space-between;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="skipCurrentBulkItem()">⏭️ Skip</button>
@@ -1104,7 +1211,7 @@
     limits: { pending: 100, members: 100, rem: 100, rec: 50, rep: 100 },
     recSearchRows: null, recSearchQuery: '', repQuerySeq: 0, recQuerySeq: 0,
     bulkQueue: { active: false, mode: 'pending', ids: [], idx: 0, sent: 0, skipped: 0, awaiting: false },
-    busy: false, latestNotices: []
+    busy: false, latestNotices: [], lastFocusedTpl: 'dueRemTpl', bgHydrating: false
   };
 
   function debounce(fn, w = 180) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), w); }; }
@@ -1139,8 +1246,58 @@
   function showLoader(m) { document.getElementById('loaderText').textContent = m || 'ലോഡ് ചെയ്യുന്നു...'; document.getElementById('loader').classList.add('show'); }
   function hideLoader() { document.getElementById('loader').classList.remove('show'); }
   function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
-  function openModal(id) { const el = document.getElementById(id); if (el) { el.classList.add('show'); el.scrollTop = 0; } }
-  function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('show'); }
+  let OPEN_MODAL_STACK = [];
+  function ensureRootHistoryState() {
+    try {
+      if (!history.state || (!history.state.mhRoot && !history.state.mhModal)) {
+        history.replaceState({ mhRoot: true }, '');
+      }
+    } catch (e) {}
+  }
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const wasOpen = el.classList.contains('show');
+    el.classList.add('show');
+    el.scrollTop = 0;
+    if (!wasOpen) {
+      OPEN_MODAL_STACK = OPEN_MODAL_STACK.filter(x => x !== id);
+      OPEN_MODAL_STACK.push(id);
+      try {
+        history.pushState({ mhModal: id, mhDepth: OPEN_MODAL_STACK.length }, '');
+      } catch (e) {}
+    }
+  }
+  function closeModal(id, fromPopstate) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
+    OPEN_MODAL_STACK = OPEN_MODAL_STACK.filter(x => x !== id);
+    if (!fromPopstate) {
+      // Never call history.back() on explicit close — prevents accidental PWA exit after returning from WhatsApp!
+      try {
+        if (history.state && history.state.mhModal === id) {
+          history.replaceState({ mhRoot: true }, '');
+        }
+      } catch (e) {}
+    }
+  }
+  window.addEventListener('popstate', () => {
+    if (OPEN_MODAL_STACK.length > 0) {
+      const topId = OPEN_MODAL_STACK.pop();
+      if (topId === 'bulkQueueModal') {
+        STATE.bulkQueue.active = false;
+        closeModal(topId, true);
+        renderReminderList();
+      } else {
+        closeModal(topId, true);
+      }
+      return;
+    }
+    const admSec = document.getElementById('adminSection');
+    if (admSec && !admSec.classList.contains('hidden') && STATE.activeTab && STATE.activeTab !== 'dash') {
+      activateAdminTabByKey('dash');
+    }
+  });
   function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function formatYM(ym) { if (!ym || !ym.includes('-')) return ym || ''; const [y, m] = ym.split('-'); return (ML_MONTHS[parseInt(m, 10) - 1] || m) + ' ' + y; }
   function togglePassFieldVis(id) { const el = document.getElementById(id); if (el) el.type = el.type === 'password' ? 'text' : 'password'; }
@@ -1162,13 +1319,53 @@
     triggerBlobDownload(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), fn);
   }
   function openWA(url) {
-    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+    let win = null;
+    try { win = window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) { win = null; }
+    if (!win) {
+      const a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.style.display = 'none'; document.body.appendChild(a); a.click();
+      setTimeout(() => a.remove(), 500);
+    }
   }
+
+  function saveAdminCache(d) {
+    if (!d || !d.currentAdmin) return;
+    try {
+      const raw = JSON.stringify(d);
+      if (raw.length <= 3200000) {
+        safeSet('mh_adm_cache', raw);
+        return;
+      }
+      // Large Mahallu fallback: cache compact snapshot so admin reopen stays instant (<50ms)
+      const compact = {
+        ...d,
+        members: (d.members || []).slice(0, 250),
+        allReceipts: (d.allReceipts || []).slice(0, 80),
+        recentReceipts: (d.recentReceipts || []).slice(0, 30),
+        recentLogs: (d.recentLogs || []).slice(0, 20),
+        receiptsTruncated: true
+      };
+      safeSet('mh_adm_cache', JSON.stringify(compact));
+    } catch (e) {
+      try {
+        const tiny = {
+          currentAdmin: d.currentAdmin, settings: d.settings, wards: d.wards,
+          today: d.today, currentYM: d.currentYM, syncedAt: d.syncedAt,
+          stats: d.stats, archiveInfo: d.archiveInfo, funds: d.funds,
+          notices: d.notices, admins: d.admins, recentLogs: [],
+          members: [], recentReceipts: [], allReceipts: [], receiptsTruncated: true
+        };
+        safeSet('mh_adm_cache', JSON.stringify(tiny));
+      } catch (e2) {}
+    }
+  }
+  function clearAdminCache() { safeDel('mh_adm_cache'); }
 
   function handleSessionExpired(msg) {
     STATE.sessionToken = ''; STATE.admUser = ''; STATE.adminData = null;
-    safeDel('mh_adm_token'); safeDel('mh_adm_sess');
+    safeDel('mh_adm_token'); safeDel('mh_adm_sess'); clearAdminCache();
+    document.documentElement.classList.remove('adm-boot');
     document.getElementById('adminSection').classList.add('hidden');
     document.getElementById('publicSection').classList.remove('hidden');
     document.getElementById('adminToggleBtn').textContent = '🔒';
@@ -1192,7 +1389,11 @@
             if (!silent) handleSessionExpired(err);
             else { STATE.sessionToken = ''; safeDel('mh_adm_token'); }
           } else if (!silent) toast(err);
-          reject(new Error(err));
+          const errObj = new Error(err);
+          errObj.sessionExpired = !!(res && res.sessionExpired);
+          errObj.authFailed = !!(res && res.authFailed);
+          errObj.locked = !!(res && res.locked);
+          reject(errObj);
         }
       };
       const fail = (err) => { if (!silent) { hideLoader(); toast('കണക്ഷൻ പിശക്: ' + (err.message || err)); } reject(err); };
@@ -1340,7 +1541,29 @@
     document.getElementById('publicContactsContent').innerHTML = buildContactsHTML(s);
   }
 
-  /* ==================== MEMBER LOGIN & DASHBOARD ==================== */
+  /* ==================== MEMBER LOGIN, CACHE & DASHBOARD ==================== */
+  function saveMemberCache(query, data) {
+    if (!data || !data.member) return;
+    try {
+      safeSet('mh_mem_cache', JSON.stringify({
+        q: String(query || '').trim().toLowerCase(),
+        mid: String(data.member.memberId || '').trim().toUpperCase(),
+        mob: String(data.member.mobile || '').trim(),
+        ts: Date.now(),
+        data: data
+      }));
+    } catch (e) {}
+  }
+  function clearMemberCache() { safeDel('mh_mem_cache'); }
+  function setPubSyncStatus(text, badgeCls) {
+    const el = document.getElementById('pubSyncStatus');
+    if (!el) return;
+    if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+    el.className = 'badge ' + (badgeCls || 'badge-gray');
+    el.textContent = text;
+    el.classList.remove('hidden');
+  }
+
   async function runMemberCheck(selectedYear) {
     const q = (document.getElementById('pubQuery').value || STATE.memAuth.query || '').trim();
     const pin = (document.getElementById('pubPin').value || STATE.memAuth.pin || '').trim();
@@ -1350,16 +1573,24 @@
       const res = await apiCall('memberCheck', { query: q, memberPin: pin, year: selectedYear || '' }, 'വിവരങ്ങൾ പരിശോധിക്കുന്നു...');
       STATE.memAuth = { query: q, pin: pin };
       STATE.lastMemberLedger = res.data;
+      document.documentElement.classList.remove('mem-boot');
       if (document.getElementById('pubRemember').checked) {
         safeSet('mh_mem_auth', JSON.stringify({ q, p: btoa(unescape(encodeURIComponent(pin))) }));
-      } else safeDel('mh_mem_auth');
-      renderMemberDashboard(res.data);
+        saveMemberCache(q, res.data);
+      } else {
+        safeDel('mh_mem_auth');
+        clearMemberCache();
+      }
+      renderMemberDashboard(res.data, false);
+      setPubSyncStatus('സിങ്ക് ✓', 'badge-green');
     } catch (e) {}
   }
 
   function logoutMember() {
     STATE.memAuth = { query: '', pin: '' }; STATE.lastMemberLedger = null;
-    safeDel('mh_mem_auth');
+    safeDel('mh_mem_auth'); clearMemberCache();
+    document.documentElement.classList.remove('mem-boot');
+    setPubSyncStatus('');
     document.getElementById('pubResult').classList.add('hidden');
     document.getElementById('pubLoginCard').classList.remove('hidden');
     document.getElementById('pubPin').value = '';
@@ -1367,7 +1598,8 @@
     toast('ലോഗ് ഔട്ട് ചെയ്തു.');
   }
 
-  function renderMemberDashboard(d) {
+  function renderMemberDashboard(d, isBgRefresh) {
+    document.documentElement.classList.remove('mem-boot');
     document.getElementById('pubLoginCard').classList.add('hidden');
     document.getElementById('pubResult').classList.remove('hidden');
     if (d.notices) renderDashboardNotices(d.notices);
@@ -1397,7 +1629,7 @@
 
     const s = (STATE.pubInfo && STATE.pubInfo.settings) || {};
     const openFunds = (d.fundStatuses || []).filter(f => f.status === 'Active');
-    renderPubUpiSelector(d, s, openFunds);
+    renderPubUpiSelector(d, s, openFunds, !!isBgRefresh);
 
     document.getElementById('pubYearSelect').innerHTML = d.availableYears.map(y => `<option value="${y}" ${y == d.viewYear ? 'selected' : ''}>${y}</option>`).join('');
     document.getElementById('pubMonthsGrid').innerHTML = d.monthsGrid.map(mo => {
@@ -1434,7 +1666,7 @@
       (d.recentReceipts.length === 0 ? `<tr><td colspan="${allowRec?5:4}">രസീതുകളില്ല.</td></tr>` : d.recentReceipts.map(r => `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.items.map(it => /^\d{4}-\d{2}$/.test(it) ? formatYM(it) : it).join(', '))}</td><td><b>₹${r.total}</b></td>${allowRec ? `<td><button type="button" class="btn btn-outline btn-sm" onclick="openPublicReceipt('${esc(r.receiptNo)}')">🧾 രസീത്</button></td>` : ''}</tr>`).join('')) + '</tbody></table>';
   }
 
-  function renderPubUpiSelector(d, s, openFunds) {
+  function renderPubUpiSelector(d, s, openFunds, preserveUserInput) {
     const upiCard = document.getElementById('pubUpiCard');
     const listWrap = document.getElementById('pubPaySelectorList');
     const hasMonthlyDue = Number(d.monthlyPendingTotal || 0) > 0;
@@ -1444,7 +1676,12 @@
       return;
     }
     upiCard.classList.remove('hidden');
-    document.getElementById('pubUpiUtr').value = '';
+    const utrEl = document.getElementById('pubUpiUtr');
+    if (preserveUserInput && utrEl && (document.activeElement === utrEl || utrEl.value.trim())) {
+      // Keep user's typed UTR & active UPI selections intact during silent background refresh
+      return;
+    }
+    if (utrEl && !preserveUserInput) utrEl.value = '';
     const selectAllBtn = document.getElementById('pubSelectAllDuesBtn');
     if (selectAllBtn) selectAllBtn.classList.toggle('hidden', !(d.totalPending > 0));
 
@@ -1602,6 +1839,7 @@
 
   /* ==================== ADMIN LOGIN & NAVIGATION ==================== */
   function openAdminGate() {
+    document.documentElement.classList.remove('adm-boot');
     if (STATE.sessionToken && STATE.adminData) {
       const admSec = document.getElementById('adminSection');
       const goingAdmin = admSec.classList.contains('hidden');
@@ -1627,6 +1865,8 @@
       if (STATE.sessionToken) {
         safeSet('mh_adm_token', JSON.stringify({ t: STATE.sessionToken, u: u, ts: Date.now() }));
       }
+      saveAdminCache(res.data);
+      document.documentElement.classList.remove('adm-boot', 'mem-boot');
       closeModal('adminLoginModal');
       document.getElementById('publicSection').classList.add('hidden');
       document.getElementById('adminSection').classList.remove('hidden');
@@ -1638,7 +1878,8 @@
   function logoutAdmin() {
     const tok = STATE.sessionToken;
     STATE.admUser = ''; STATE.sessionToken = ''; STATE.adminData = null;
-    safeDel('mh_adm_token'); safeDel('mh_adm_sess');
+    safeDel('mh_adm_token'); safeDel('mh_adm_sess'); clearAdminCache();
+    document.documentElement.classList.remove('adm-boot');
     if (tok) apiCall('adminLogout', { sessionToken: tok }, '', true).catch(() => {});
     document.getElementById('adminSection').classList.add('hidden');
     document.getElementById('publicSection').classList.remove('hidden');
@@ -1652,6 +1893,7 @@
       const res = await apiCall('getAdminData', {}, 'പുതുക്കുന്നു...', silent);
       STATE.adminData = res.data;
       STATE.recSearchRows = null;
+      saveAdminCache(res.data);
       hydrateAdminUI();
     } catch (e) {}
   }
@@ -1660,6 +1902,7 @@
     try {
       const res = await apiCall('syncSheetNow', {}, 'ഷീറ്റ് സിങ്ക് ചെയ്യുന്നു...');
       STATE.adminData = res.data;
+      saveAdminCache(res.data);
       hydrateAdminUI();
       toast('സിങ്ക് പൂർത്തിയായി!');
     } catch (e) {}
@@ -1755,16 +1998,22 @@
       (d.funds || []).map(f => `<option value="FUND:${esc(f.fundId)}">🎁 ${esc(f.fundName)}</option>`).join('');
     if (prevRc) rcEl.value = prevRc;
 
-    // Defaults for inputs
+    // Defaults for inputs (never overwrite user-entered receiptNo during background refresh)
     if (!document.getElementById('colDate').value) document.getElementById('colDate').value = d.today;
-    document.getElementById('colReceiptNo').value = d.settings.nextReceiptNo;
+    const rcNoEl = document.getElementById('colReceiptNo');
+    const colArea = document.getElementById('collectWorkArea');
+    if (document.activeElement !== rcNoEl && (!STATE.bgHydrating || !colArea || colArea.classList.contains('hidden'))) {
+      rcNoEl.value = d.settings.nextReceiptNo;
+    }
     if (!document.getElementById('colCollector').value) document.getElementById('colCollector').value = ca.fullName || 'Admin';
     if (!document.getElementById('repMonth').value) document.getElementById('repMonth').value = d.currentYM;
     if (!document.getElementById('repYear').value) document.getElementById('repYear').value = d.currentYM.split('-')[0];
     if (!document.getElementById('repFrom').value) document.getElementById('repFrom').value = d.currentYM + '-01';
     if (!document.getElementById('repTo').value) document.getElementById('repTo').value = d.today;
 
-    switchAdminTab(STATE.activeTab || 'dash', document.querySelector(`.tab-btn[data-tab="${STATE.activeTab || 'dash'}"]`));
+    if (!(STATE.bgHydrating && OPEN_MODAL_STACK.length > 0)) {
+      switchAdminTab(STATE.activeTab || 'dash', document.querySelector(`.tab-btn[data-tab="${STATE.activeTab || 'dash'}"]`));
+    }
   }
 
   /* ==================== SORTING HELPER ==================== */
@@ -2119,11 +2368,16 @@
     if (mob.length !== 10) return shareReceiptImg();
     try {
       showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const b = await makeReceiptBlob(); hideLoader();
+      const s = (STATE.adminData && STATE.adminData.settings) || {};
+      const f = new File([b], `Receipt_${r.receiptNo}.png`, { type: 'image/png' });
+      // Save locally first as backup copy
       triggerBlobDownload(b, `Receipt_${r.receiptNo}.png`);
+      // Copy image if supported
       try { if (navigator.clipboard && window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); } catch (e) {}
-      toast('രസീത് ഇമേജ് ഫോണിൽ സേവ് ചെയ്തു! വാട്സ്ആപ്പ് ചാറ്റ് തുറക്കുന്നു...');
-      setTimeout(() => openWA(`https://wa.me/91${mob}`), 350);
-    } catch (e) { hideLoader(); }
+      const msgTxt = `അസ്സലാമു അലൈക്കും *${r.memberName}* (${r.memberId}),\n*${s.mahalluName || 'പൂക്കാട്ടിരി മഹല്ല്'}* — രസീത് #${r.receiptNo} (₹${r.totalAmount}) അടച്ച വിവരത്തിന് നന്ദി.`;
+      toast('രസീത് ഫോണിൽ സേവ് ചെയ്തു! വാട്സ്ആപ്പ് തുറക്കുന്നു...');
+      setTimeout(() => openWA(`https://wa.me/91${mob}?text=${encodeURIComponent(msgTxt)}`), 250);
+    } catch (e) { hideLoader(); toast('രസീത് ഷെയർ ചെയ്യുന്നതിൽ പിശക്.'); }
   }
 
   /* ==================== SPECIAL FUNDS TAB ==================== */
@@ -2243,14 +2497,115 @@
     openWA('https://wa.me/?text=' + encodeURIComponent(msg));
   }
 
-  /* ==================== REMINDERS (MONTHLY + PIN + SPECIAL FUNDS) ==================== */
+  /* ==================== REMINDERS (GROUP + EDITABLE INDIVIDUAL/QUEUE TEMPLATES) ==================== */
+  function getDefaultRemTemplates() {
+    return {
+      group: 'അസ്സലാമു അലൈക്കും,\n\n*{MAHALLU}* — *{MONTH}* മാസത്തെ മാസവരി കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n{LINK}',
+      due: 'അസ്സലാമു അലൈക്കും *{NAME}* ({ID}),\n\n*{MAHALLU}* മാസവരിയിൽ താങ്കളുടെ *₹{DUE}* കുടിശ്ശിക ബാക്കിയുണ്ട്.\nവിവരം: {PENDING_LIST}\n{LINK}\n\n_(ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ അവഗണിക്കുക.)_',
+      monthly: 'അസ്സലാമു അലൈക്കും *{NAME}* ({ID}),\n\n*{MAHALLU}* — *{MONTH}* മാസത്തെ മാസവരി (*₹{RATE}*) കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\nആകെ കുടിശ്ശിക: ₹{TOTAL_DUE}\n{LINK}',
+      fund: 'അസ്സലാമു അലൈക്കും *{NAME}* ({ID}),\n\n*{MAHALLU}* — *{FUND_NAME}* പ്രത്യേക പിരിവിലേക്ക് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\n{FUND_DUE}\n{DUE_DATE}\n{LINK}',
+      pin: 'അസ്സലാമു അലൈക്കും *{NAME}* ({HOUSE}),\n\n*{MAHALLU}* ഓൺലൈൻ ആപ്പിൽ ലോഗിൻ ചെയ്യാനുള്ള നിങ്ങളുടെ വിവരങ്ങൾ:\n📱 മൊബൈൽ: *{MOBILE}*\n🆔 Member ID: *{ID}*\n🔑 രഹസ്യ PIN: *{PIN}*\n{LINK}\n\n_(ഈ PIN മറ്റുള്ളവർക്ക് ഷെയർ ചെയ്യാതിരിക്കുക.)_'
+    };
+  }
+
+  function applyTplVars(tpl, vars) {
+    let out = String(tpl || '');
+    Object.keys(vars).forEach(k => {
+      out = out.split('{' + k + '}').join(vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : '');
+    });
+    return out.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function openTplEditor() {
+    const det = document.getElementById('tplEditorDetails');
+    if (det) {
+      det.open = true;
+      det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function insertTplToken(tok) {
+    const id = STATE.lastFocusedTpl || 'dueRemTpl';
+    const el = document.getElementById(id);
+    if (!el) return;
+    const s = el.selectionStart !== undefined ? el.selectionStart : el.value.length;
+    const e = el.selectionEnd !== undefined ? el.selectionEnd : el.value.length;
+    el.value = el.value.slice(0, s) + tok + el.value.slice(e);
+    el.focus();
+    try { el.setSelectionRange(s + tok.length, s + tok.length); } catch (err) {}
+  }
+
+  function resetRemTpl(which) {
+    const defs = getDefaultRemTemplates();
+    const map = { due: 'dueRemTpl', monthly: 'monthlyRemTpl', fund: 'fundRemTpl', pin: 'pinRemTpl' };
+    const el = document.getElementById(map[which]);
+    if (el && defs[which]) {
+      el.value = defs[which];
+      toast('ഡിഫോൾട്ട് സന്ദേശം തിരികെ നൽകി. ഇനി "സേവ്" അമർത്തുക.');
+    }
+  }
+
+  function getActiveTemplateValues() {
+    const defs = getDefaultRemTemplates();
+    const s = (STATE.adminData && STATE.adminData.settings) || {};
+    const pinLocal = safeGet('mh_pin_tpl');
+    return {
+      group: s.groupReminderTemplate || defs.group,
+      due: s.dueReminderTemplate || defs.due,
+      monthly: s.monthlyReminderTemplate || defs.monthly,
+      fund: s.fundReminderTemplate || defs.fund,
+      pin: s.pinReminderTemplate || pinLocal || defs.pin
+    };
+  }
+
+  function populateTemplateEditors(force) {
+    const tpls = getActiveTemplateValues();
+    const d = STATE.adminData;
+    const s = (d && d.settings) || {};
+    const pairs = [
+      ['groupRemMsg', applyTplVars(tpls.group, { MAHALLU: s.mahalluName || 'പൂക്കാട്ടിരി മഹല്ല്', MONTH: d ? formatYM(d.currentYM) : '', LINK: s.publicSiteUrl ? ('ഓൺലൈൻ പരിശോധന: ' + s.publicSiteUrl) : '' })],
+      ['dueRemTpl', tpls.due],
+      ['monthlyRemTpl', tpls.monthly],
+      ['fundRemTpl', tpls.fund],
+      ['pinRemTpl', tpls.pin]
+    ];
+    pairs.forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (force || (!el.value.trim() && document.activeElement !== el)) {
+        el.value = val;
+      }
+    });
+  }
+
+  function previewRemTpl(modeKey) {
+    const d = STATE.adminData; if (!d) return;
+    const sample = (d.members || []).find(m => m.status === 'Active') || {
+      memberId: 'M001', memberName: 'അബ്ദുള്ള ഹാജി', houseName: 'കുന്നത്ത് ഹൗസ്', wardArea: 'വാർഡ് 1',
+      mobile: '9876543210', memberPin: '4829', monthlyRate: 100, monthlyPendingTotal: 300,
+      oldBalanceRemaining: 100, pendingMonths: [d.currentYM], totalPending: 800, fundStatuses: []
+    };
+    const tempTplOverrides = {
+      due: document.getElementById('dueRemTpl').value,
+      monthly: document.getElementById('monthlyRemTpl').value,
+      fund: document.getElementById('fundRemTpl').value,
+      pin: document.getElementById('pinRemTpl').value
+    };
+    let txt = '';
+    if (modeKey === 'fund') {
+      const sampleFund = (d.funds || [])[0] || { fundId: 'F001', fundName: 'പള്ളി നിർമ്മാണ ഫണ്ട്', fundType: 'FIXED_ALL', targetAmount: 500, dueDate: '2026-12-31' };
+      txt = buildRemMessage(sample, 'FUND:' + sampleFund.fundId, tempTplOverrides, sampleFund);
+    } else {
+      txt = buildRemMessage(sample, modeKey, tempTplOverrides);
+    }
+    const box = document.getElementById('tplPreviewWrap');
+    box.textContent = '👁️ സാമ്പിൾ പ്രിവ്യൂ:\n\n' + txt;
+    box.classList.remove('hidden');
+  }
+
   function renderReminderTab() {
     const d = STATE.adminData; if (!d) return;
-    const s = d.settings;
-    const gBox = document.getElementById('groupRemMsg');
-    if (!gBox.value.trim()) {
-      gBox.value = s.groupReminderTemplate || `അസ്സലാമു അലൈക്കും,\n\n*${s.mahalluName}* — *${formatYM(d.currentYM)}* മാസത്തെ മാസവരി കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.` + (s.publicSiteUrl ? `\n\nഓൺലൈൻ പരിശോധന: ${s.publicSiteUrl}` : '');
-    }
+    populateTemplateEditors(false);
     const remFunds = (d.funds || []).filter(f => f.status === 'Active' && f.remindEnabled);
 
     const audSel = document.getElementById('remAudience');
@@ -2292,23 +2647,53 @@
     });
   }
 
-  function buildRemMessage(m, mode) {
-    const s = STATE.adminData.settings;
-    const link = s.publicSiteUrl ? `\nഓൺലൈൻ പരിശോധന: ${s.publicSiteUrl}` : '';
+  function buildRemMessage(m, mode, overrides, sampleFundObj) {
+    const d = STATE.adminData;
+    const s = d.settings;
+    const tpls = getActiveTemplateValues();
+    const link = s.publicSiteUrl ? `ഓൺലൈൻ പരിശോധന: ${s.publicSiteUrl}` : '';
+    const mTxt = (m.pendingMonths || []).map(formatYM).join(', ');
+    const pendingList = (m.oldBalanceRemaining > 0 ? ('മുൻകുടിശ്ശിക ₹' + m.oldBalanceRemaining + (mTxt ? ' + ' : '')) : '') + mTxt;
+    const baseVars = {
+      NAME: m.memberName || '',
+      ID: m.memberId || '',
+      HOUSE: m.houseName || m.memberId || '',
+      WARD: m.wardArea || '',
+      MAHALLU: s.mahalluName || 'പൂക്കാട്ടിരി മഹല്ല്',
+      MONTH: formatYM(d.currentYM),
+      RATE: m.monthlyRate || 0,
+      DUE: m.monthlyPendingTotal || 0,
+      TOTAL_DUE: m.totalPending || 0,
+      PENDING_LIST: pendingList || '-',
+      MOBILE: m.mobile || '',
+      PIN: m.memberPin || '',
+      LINK: link,
+      FUND_NAME: '',
+      FUND_DUE: '',
+      DUE_DATE: ''
+    };
     if (mode === 'pin') {
-      return `അസ്സലാമു അലൈക്കും *${m.memberName}* (${m.houseName || m.memberId}),\n\n*${s.mahalluName}* ഓൺലൈൻ ആപ്പിൽ ലോഗിൻ ചെയ്യാനുള്ള നിങ്ങളുടെ വിവരങ്ങൾ:\n📱 മൊബൈൽ: *${m.mobile}*\n🆔 Member ID: *${m.memberId}*\n🔑 രഹസ്യ PIN: *${m.memberPin}*${link}\n\n_(ഈ PIN മറ്റുള്ളവർക്ക് ഷെയർ ചെയ്യാതിരിക്കുക.)_`;
+      const tpl = (overrides && overrides.pin !== undefined ? overrides.pin : '') || tpls.pin;
+      return applyTplVars(tpl, baseVars);
     }
     if (mode.startsWith('FUND:')) {
-      const fid = mode.slice(5), f = STATE.fundMap.get(fid);
+      const fid = mode.slice(5), f = sampleFundObj || STATE.fundMap.get(fid);
       const fs = (m.fundStatuses || []).find(x => x.fundId === fid);
-      const amtLine = (f && f.fundType === 'FIXED_ALL') ? `അടയ്ക്കാനുള്ള ബാക്കി: *₹${fs ? fs.remainingAmount : f.targetAmount}*` : 'നിങ്ങളുടെ ഉദാരമായ സഹകരണം അഭ്യർത്ഥിക്കുന്നു.';
-      return `അസ്സലാമു അലൈക്കും *${m.memberName}* (${m.memberId}),\n\n*${s.mahalluName}* — *${f ? f.fundName : fid}* പ്രത്യേക പിരിവിലേക്ക് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\n${amtLine}${f && f.dueDate ? '\nഅവസാന തീയതി: ' + f.dueDate : ''}${link}`;
+      const amtLine = (f && f.fundType === 'FIXED_ALL')
+        ? `അടയ്ക്കാനുള്ള ബാക്കി: *₹${fs ? fs.remainingAmount : f.targetAmount}*`
+        : 'നിങ്ങളുടെ ഉദാരമായ സഹകരണം അഭ്യർത്ഥിക്കുന്നു.';
+      baseVars.FUND_NAME = f ? f.fundName : fid;
+      baseVars.FUND_DUE = amtLine;
+      baseVars.DUE_DATE = (f && f.dueDate) ? ('അവസാന തീയതി: ' + f.dueDate) : '';
+      const tpl = (overrides && overrides.fund !== undefined ? overrides.fund : '') || tpls.fund;
+      return applyTplVars(tpl, baseVars);
     }
     if (mode === 'pending') {
-      const mTxt = (m.pendingMonths || []).map(formatYM).join(', ');
-      return `അസ്സലാമു അലൈക്കും *${m.memberName}* (${m.memberId}),\n\n*${s.mahalluName}* മാസവരിയിൽ താങ്കളുടെ *₹${m.monthlyPendingTotal}* കുടിശ്ശിക ബാക്കിയുണ്ട്.\nവിവരം: ${m.oldBalanceRemaining > 0 ? 'മുൻകുടിശ്ശിക ₹' + m.oldBalanceRemaining + (mTxt ? ' + ' : '') : ''}${mTxt}${link}\n\n_(ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ അവഗണിക്കുക.)_`;
+      const tpl = (overrides && overrides.due !== undefined ? overrides.due : '') || tpls.due;
+      return applyTplVars(tpl, baseVars);
     }
-    return `അസ്സലാമു അലൈക്കും *${m.memberName}* (${m.memberId}),\n\n*${s.mahalluName}* — *${formatYM(STATE.adminData.currentYM)}* മാസത്തെ മാസവരി (*₹${m.monthlyRate}*) കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\nആകെ കുടിശ്ശിക: ₹${m.totalPending}${link}`;
+    const tpl = (overrides && overrides.monthly !== undefined ? overrides.monthly : '') || tpls.monthly;
+    return applyTplVars(tpl, baseVars);
   }
 
   function renderReminderList() {
@@ -2340,7 +2725,22 @@
   function copyGroupRem() { navigator.clipboard.writeText(document.getElementById('groupRemMsg').value).then(() => toast('കോപ്പി ചെയ്തു!')); }
   function shareGroupRemWA() { openWA('https://wa.me/?text=' + encodeURIComponent(document.getElementById('groupRemMsg').value)); }
   async function saveTemplatesCloud() {
-    try { const res = await apiCall('saveSettings', { groupReminderTemplate: document.getElementById('groupRemMsg').value }, 'സേവ് ചെയ്യുന്നു...'); toast(res.message); } catch (e) {}
+    const payload = {
+      groupReminderTemplate: document.getElementById('groupRemMsg').value,
+      dueReminderTemplate: document.getElementById('dueRemTpl').value,
+      monthlyReminderTemplate: document.getElementById('monthlyRemTpl').value,
+      fundReminderTemplate: document.getElementById('fundRemTpl').value,
+      pinReminderTemplate: document.getElementById('pinRemTpl').value
+    };
+    safeSet('mh_pin_tpl', payload.pinReminderTemplate);
+    try {
+      const res = await apiCall('saveSettings', payload, 'സന്ദേശങ്ങൾ സേവ് ചെയ്യുന്നു...');
+      if (STATE.adminData && STATE.adminData.settings) {
+        Object.assign(STATE.adminData.settings, payload);
+        saveAdminCache(STATE.adminData);
+      }
+      toast('എല്ലാ സന്ദേശ ടെംപ്ലേറ്റുകളും സേവ് ചെയ്തു! ✓');
+    } catch (e) {}
   }
 
   function startBulkQueue(mode, wardSelId) {
@@ -2371,16 +2771,18 @@
     const m = STATE.memberMap.get(q.ids[q.idx]);
     document.getElementById('bqName').textContent = `${q.idx + 1}. ${m.memberName} (${m.memberId})`;
     document.getElementById('bqMeta').textContent = `🏠 ${m.houseName || '-'} • 📱 ${m.mobile}`;
-    document.getElementById('bqMsg').textContent = buildRemMessage(m, q.mode);
+    document.getElementById('bqMsg').value = buildRemMessage(m, q.mode);
   }
   function sendCurrentBulkItem() {
     const q = STATE.bulkQueue; if (!q.active || q.idx >= q.ids.length) return;
     const m = STATE.memberMap.get(q.ids[q.idx]);
+    const customMsgEl = document.getElementById('bqMsg');
+    const msgToSend = (customMsgEl && customMsgEl.value.trim()) ? customMsgEl.value : buildRemMessage(m, q.mode);
     if (!STATE.sentMap[q.mode]) STATE.sentMap[q.mode] = new Set();
     STATE.sentMap[q.mode].add(m.memberId);
     q.sent++; q.idx++; q.awaiting = true;
     renderBulkStep();
-    openWA(`https://wa.me/91${m.mobile}?text=${encodeURIComponent(buildRemMessage(m, q.mode))}`);
+    openWA(`https://wa.me/91${m.mobile}?text=${encodeURIComponent(msgToSend)}`);
   }
   function skipCurrentBulkItem() { STATE.bulkQueue.skipped++; STATE.bulkQueue.idx++; renderBulkStep(); }
   function stopBulkQueue() { STATE.bulkQueue.active = false; closeModal('bulkQueueModal'); renderReminderList(); }
@@ -3030,50 +3432,167 @@
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; document.getElementById('pwaInstallBanner').classList.remove('hidden'); });
 
   window.addEventListener('DOMContentLoaded', () => {
+    ensureRootHistoryState();
     initSignPad();
-    try {
-      const cp = JSON.parse(safeGet('mh_pub_cache') || 'null');
-      if (cp && cp.settings) { STATE.pubInfo = cp; applyHeaderAndPublicUI(cp.settings); renderDashboardNotices(cp.publicNotices || []); }
-    } catch (e) {}
 
-    apiCall('getPublicInfo', {}, '', true).then(res => {
-      STATE.pubInfo = res.data;
-      applyHeaderAndPublicUI(res.data.settings);
-      if (!STATE.lastMemberLedger) renderDashboardNotices(res.data.publicNotices || []);
-      safeSet('mh_pub_cache', JSON.stringify(res.data));
-    }).catch(() => {
-      if (!STATE.pubInfo) {
-        document.getElementById('publicContactsContent').innerHTML = '<div style="color:var(--danger);font-size:0.82rem;">സെർവറുമായി ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച ശേഷം പേജ് Refresh ചെയ്യുക.</div>';
-      }
+    // Tap dark backdrop outside modal to close smoothly without needing Android Back button
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) {
+          if (bd.id === 'bulkQueueModal') stopBulkQueue();
+          else closeModal(bd.id);
+        }
+      });
     });
 
-    // Restore admin session via secure server-issued Session Token (never stores password!)
-    try {
-      safeDel('mh_adm_sess'); // purge any legacy credential storage
-      const tokObj = JSON.parse(safeGet('mh_adm_token') || 'null');
-      if (tokObj && tokObj.t && (Date.now() - Number(tokObj.ts || 0) < 7 * 24 * 60 * 60 * 1000)) {
-        STATE.sessionToken = tokObj.t;
-        STATE.admUser = tokObj.u || '';
-        apiCall('getAdminData', { sessionToken: tokObj.t }, '', true).then(res => {
-          STATE.adminData = res.data;
-          STATE.admUser = (res.data.currentAdmin && res.data.currentAdmin.username) || STATE.admUser;
-          document.getElementById('publicSection').classList.add('hidden');
-          document.getElementById('adminSection').classList.remove('hidden');
-          document.getElementById('adminToggleBtn').textContent = '🌐';
+    // Check for active Admin Session FIRST -> zero flash / instant admin dashboard boot!
+    safeDel('mh_adm_sess'); // purge any legacy credential storage
+    let tokObj = null;
+    try { tokObj = JSON.parse(safeGet('mh_adm_token') || 'null'); } catch (e) {}
+    const hasValidAdmTok = !!(tokObj && tokObj.t && (Date.now() - Number(tokObj.ts || 0) < 7 * 24 * 60 * 60 * 1000));
+
+    if (hasValidAdmTok) {
+      STATE.sessionToken = tokObj.t;
+      STATE.admUser = tokObj.u || '';
+      document.getElementById('publicSection').classList.add('hidden');
+      document.getElementById('adminSection').classList.remove('hidden');
+      document.getElementById('adminToggleBtn').textContent = '🌐';
+      document.documentElement.classList.remove('adm-boot');
+
+      // Hydrate INSTANTLY from cached admin snapshot (0ms wait!)
+      try {
+        const cachedAdm = JSON.parse(safeGet('mh_adm_cache') || 'null');
+        if (cachedAdm && cachedAdm.currentAdmin && (!tokObj.u || String(cachedAdm.currentAdmin.username || '').toLowerCase() === String(tokObj.u).toLowerCase())) {
+          STATE.adminData = cachedAdm;
           hydrateAdminUI();
-        }).catch(() => { STATE.sessionToken = ''; STATE.admUser = ''; safeDel('mh_adm_token'); });
-      } else {
-        const ms = JSON.parse(safeGet('mh_mem_auth') || 'null');
-        if (ms && ms.q && ms.p) {
-          const pin = decodeURIComponent(escape(atob(ms.p)));
-          document.getElementById('pubQuery').value = ms.q; document.getElementById('pubPin').value = pin;
-          apiCall('memberCheck', { query: ms.q, memberPin: pin, year: '' }, '', true).then(res => {
-            STATE.memAuth = { query: ms.q, pin }; STATE.lastMemberLedger = res.data;
-            renderMemberDashboard(res.data);
-          }).catch(() => {});
+          document.getElementById('syncStatusText').textContent = 'പുതുക്കുന്നു...';
+        } else {
+          document.getElementById('syncStatusText').textContent = 'ഡാറ്റ ലോഡ് ചെയ്യുന്നു...';
         }
+      } catch (e) {}
+
+      // Sync fresh live data silently in background (keeps cached UI visible on temporary offline!)
+      apiCall('getAdminData', { sessionToken: tokObj.t }, '', true).then(res => {
+        if (!STATE.sessionToken) return;
+        STATE.adminData = res.data;
+        STATE.admUser = (res.data.currentAdmin && res.data.currentAdmin.username) || STATE.admUser;
+        saveAdminCache(res.data);
+        STATE.bgHydrating = true;
+        try { hydrateAdminUI(); } finally { STATE.bgHydrating = false; }
+      }).catch(err => {
+        if (err && err.sessionExpired) {
+          handleSessionExpired(err.message);
+        } else if (STATE.adminData) {
+          document.getElementById('syncStatusText').textContent = 'ഓഫ്‌ലൈൻ (കാഷ് ഡാറ്റ)';
+        } else {
+          document.getElementById('syncStatusText').textContent = 'കണക്ഷൻ പിശക് — സിങ്ക് അമർത്തുക';
+        }
+      });
+    } else {
+      document.documentElement.classList.remove('adm-boot');
+      if (tokObj) { safeDel('mh_adm_token'); clearAdminCache(); }
+
+      let ms = null;
+      try { ms = JSON.parse(safeGet('mh_mem_auth') || 'null'); } catch (e) {}
+      const hasSavedMember = !!(ms && ms.q && ms.p);
+
+      // 1. Apply cached public settings immediately (logo, header, UPI ID, contacts)
+      try {
+        const cp = JSON.parse(safeGet('mh_pub_cache') || 'null');
+        if (cp && cp.settings) {
+          STATE.pubInfo = cp;
+          applyHeaderAndPublicUI(cp.settings);
+          if (!hasSavedMember) renderDashboardNotices(cp.publicNotices || []);
+        }
+      } catch (e) {}
+
+      // 2. Refresh public info silently in background
+      apiCall('getPublicInfo', {}, '', true).then(res => {
+        const prevUpi = (STATE.pubInfo && STATE.pubInfo.settings && STATE.pubInfo.settings.upiId) || '';
+        STATE.pubInfo = res.data;
+        applyHeaderAndPublicUI(res.data.settings);
+        if (!STATE.lastMemberLedger) {
+          renderDashboardNotices(res.data.publicNotices || []);
+        } else if (res.data.settings && res.data.settings.upiId && res.data.settings.upiId !== prevUpi) {
+          const openF = (STATE.lastMemberLedger.fundStatuses || []).filter(f => f.status === 'Active');
+          renderPubUpiSelector(STATE.lastMemberLedger, res.data.settings, openF, true);
+        }
+        safeSet('mh_pub_cache', JSON.stringify(res.data));
+      }).catch(() => {
+        if (!STATE.pubInfo) {
+          document.getElementById('publicContactsContent').innerHTML = '<div style="color:var(--danger);font-size:0.82rem;">സെർവറുമായി ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച ശേഷം പേജ് Refresh ചെയ്യുക.</div>';
+        }
+      });
+
+      // 3. Instant Member Dashboard Boot (0ms from mh_mem_cache + silent background sync)
+      if (hasSavedMember) {
+        try {
+          const pin = decodeURIComponent(escape(atob(ms.p)));
+          STATE.memAuth = { query: ms.q, pin: pin };
+          document.getElementById('pubQuery').value = ms.q;
+          document.getElementById('pubPin').value = pin;
+          document.getElementById('pubLoginCard').classList.add('hidden');
+          document.getElementById('pubResult').classList.remove('hidden');
+          document.documentElement.classList.remove('mem-boot');
+
+          // Hydrate instantly from offline cache if available for this member
+          try {
+            const cm = JSON.parse(safeGet('mh_mem_cache') || 'null');
+            const qLow = String(ms.q || '').trim().toLowerCase();
+            const qDig = qLow.replace(/\D/g, '').slice(-10);
+            const cacheMatches = cm && cm.data && cm.data.member && (
+              cm.q === qLow ||
+              String(cm.mid || '').toLowerCase() === qLow ||
+              (qDig.length === 10 && cm.mob === qDig)
+            );
+            if (cacheMatches) {
+              STATE.lastMemberLedger = cm.data;
+              renderMemberDashboard(cm.data, false);
+              setPubSyncStatus('പുതുക്കുന്നു...', 'badge-gray');
+            } else {
+              document.getElementById('pubMemName').textContent = 'വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...';
+              setPubSyncStatus('ലോഡ് ചെയ്യുന്നു...', 'badge-gray');
+            }
+          } catch (e) {}
+
+          // Background live sync (preserves offline cache on network issues; logs out cleanly if PIN changed)
+          apiCall('memberCheck', { query: ms.q, memberPin: pin, year: '' }, '', true).then(res => {
+            if (!STATE.memAuth.query) return;
+            STATE.lastMemberLedger = res.data;
+            saveMemberCache(ms.q, res.data);
+            renderMemberDashboard(res.data, true);
+            setPubSyncStatus('സിങ്ക് ✓', 'badge-green');
+          }).catch(err => {
+            if (err && (err.authFailed || err.locked)) {
+              STATE.memAuth = { query: '', pin: '' };
+              STATE.lastMemberLedger = null;
+              safeDel('mh_mem_auth');
+              clearMemberCache();
+              setPubSyncStatus('');
+              document.getElementById('pubResult').classList.add('hidden');
+              document.getElementById('pubLoginCard').classList.remove('hidden');
+              document.getElementById('pubPin').value = '';
+              if (STATE.pubInfo) renderDashboardNotices(STATE.pubInfo.publicNotices || []);
+              toast(err.message || 'PIN മാറ്റിയിട്ടുണ്ട്. ദയവായി വീണ്ടും ലോഗിൻ ചെയ്യുക.');
+            } else if (STATE.lastMemberLedger) {
+              setPubSyncStatus('ഓഫ്‌ലൈൻ (കാഷ്)', 'badge-amber');
+            } else {
+              setPubSyncStatus('');
+              document.getElementById('pubResult').classList.add('hidden');
+              document.getElementById('pubLoginCard').classList.remove('hidden');
+              toast('ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിച്ച ശേഷം വീണ്ടും ശ്രമിക്കുക.');
+            }
+          });
+        } catch (e) {
+          document.documentElement.classList.remove('mem-boot');
+          safeDel('mh_mem_auth');
+          clearMemberCache();
+        }
+      } else {
+        document.documentElement.classList.remove('mem-boot');
+        clearMemberCache();
       }
-    } catch (e) {}
+    }
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && STATE.bulkQueue.active && STATE.bulkQueue.awaiting) {
