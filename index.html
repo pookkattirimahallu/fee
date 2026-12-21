@@ -1579,20 +1579,8 @@
     if (sel.total <= 0) return toast('കുറഞ്ഞത് ഒരു ഇനമെങ്കിലും തിരഞ്ഞെടുത്ത് തുക നൽകുക.');
     const m = d.member;
     const utr = (document.getElementById('pubUpiUtr').value || '').trim();
-    const lines = sel.items.map(it => `• ${it.label}: ₹${it.amount}`).join('
-');
-    const msg = `അസ്സലാമു അലൈക്കും,
-*${s.mahalluName || 'പൂക്കാട്ടിരി മഹല്ല്'}* — ഓൺലൈൻ പെയ്മെന്റ് വിവരം:
-
-👤 മെമ്പർ: *${m.memberName}* (${m.memberId})
-🏠 വീട്ടുപേര്: ${m.houseName || '-'}${m.wardArea ? ' (' + m.wardArea + ')' : ''}
-
-*അടച്ച ഇനങ്ങൾ:*
-${lines}
-💰 ആകെ തുക: *₹${sel.total}*` + (utr ? `
-🔢 UTR / Ref: *${utr}*` : '') + `
-
-_(പെയ്മെന്റ് സ്ക്രീൻഷോട്ട് ഇതോടൊപ്പം അയക്കുന്നു.)_`;
+    const lines = sel.items.map(it => `• ${it.label}: ₹${it.amount}`).join('\n');
+    const msg = `അസ്സലാമു അലൈക്കും,\n*${s.mahalluName || 'പൂക്കാട്ടിരി മഹല്ല്'}* — ഓൺലൈൻ പെയ്മെന്റ് വിവരം:\n\n👤 മെമ്പർ: *${m.memberName}* (${m.memberId})\n🏠 വീട്ടുപേര്: ${m.houseName || '-'}${m.wardArea ? ' (' + m.wardArea + ')' : ''}\n\n*അടച്ച ഇനങ്ങൾ:*\n${lines}\n💰 ആകെ തുക: *₹${sel.total}*` + (utr ? `\n🔢 UTR / Ref: *${utr}*` : '') + `\n\n_(പെയ്മെന്റ് സ്ക്രീൻഷോട്ട് ഇതോടൊപ്പം അയക്കുന്നു.)_`;
     openWA(`https://wa.me/91${waDigits}?text=${encodeURIComponent(msg)}`);
   }
 
@@ -3053,7 +3041,11 @@ _(പെയ്മെന്റ് സ്ക്രീൻഷോട്ട് ഇത�
       applyHeaderAndPublicUI(res.data.settings);
       if (!STATE.lastMemberLedger) renderDashboardNotices(res.data.publicNotices || []);
       safeSet('mh_pub_cache', JSON.stringify(res.data));
-    }).catch(() => {});
+    }).catch(() => {
+      if (!STATE.pubInfo) {
+        document.getElementById('publicContactsContent').innerHTML = '<div style="color:var(--danger);font-size:0.82rem;">സെർവറുമായി ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച ശേഷം പേജ് Refresh ചെയ്യുക.</div>';
+      }
+    });
 
     // Restore admin session via secure server-issued Session Token (never stores password!)
     try {
