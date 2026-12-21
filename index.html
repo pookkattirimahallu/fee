@@ -613,7 +613,7 @@
         </div>
 
         <!-- 2. Fee Mode (Individual vs Uniform Flat Rate) -->
-        <div class="card">
+        <div id="feeModeCard" class="card">
           <div class="card-title">💰 മാസവരി നിരക്ക് സംവിധാനം (വ്യക്തിഗതം / എല്ലാവർക്കും ഒരേ തുക)</div>
           <div class="grid-2">
             <div class="field">
@@ -639,7 +639,7 @@
         </div>
 
         <!-- 3. Mahallu Contacts Directory -->
-        <div class="card">
+        <div id="contactsSettingsCard" class="card">
           <div class="card-title">
             <span>📞 മഹല്ല് കമ്മിറ്റി ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ (പബ്ലിക്കിന് കാണുന്നത്)</span>
             <button type="button" class="btn btn-outline btn-sm" onclick="addContactRowUI()">+ ഭാരവാഹിയെ ചേർക്കുക</button>
@@ -657,7 +657,7 @@
         </div>
 
         <!-- 4. General Mahallu Info, Wards, UPI, Logo & Signature -->
-        <div class="card">
+        <div id="generalSettingsCard" class="card">
           <div class="card-title">🕌 മഹല്ല് വിവരങ്ങൾ, വാർഡുകൾ, UPI, ലോഗോ & ഒപ്പ്</div>
           <div class="grid-2">
             <div class="field"><label>മഹല്ലിന്റെ പേര്</label><input id="setMahalluName" type="text" /></div>
@@ -716,14 +716,14 @@
         </div>
 
         <!-- 5. Utilities, Pins, Backup, Archive & Activity Log -->
-        <div class="card">
+        <div id="utilitiesCard" class="card">
           <div class="card-title">🛠️ സുരക്ഷ, ബാക്കപ്പ് & വാർഷിക ആർക്കൈവ്</div>
           <div class="btn-row" style="margin-bottom:12px;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="generateAllMissingPins()">🔑 ഇല്ലാത്ത മെമ്പർമാർക്ക് PIN സൃഷ്ടിക്കുക</button>
+            <button type="button" id="genPinsBtn" class="btn btn-primary btn-sm" onclick="generateAllMissingPins()">🔑 ഇല്ലാത്ത മെമ്പർമാർക്ക് PIN സൃഷ്ടിക്കുക</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="downloadBackupJSON()">💾 ഫുൾ ബാക്കപ്പ് (JSON)</button>
             <button type="button" class="btn btn-secondary btn-sm" id="autoSyncBtn" onclick="toggleSheetAutoSync()">⚡ ഷീറ്റ് ഓട്ടോ സിങ്ക്</button>
           </div>
-          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:11px; margin-bottom:12px;">
+          <div id="archiveSectionBox" style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:11px; margin-bottom:12px;">
             <div style="font-weight:700; font-size:0.85rem; color:#92400e; margin-bottom:6px;">🗄️ വാർഷിക ഡാറ്റ ആർക്കൈവ്</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <select id="archYearSel" style="width:auto; min-width:170px;"></select>
@@ -891,19 +891,19 @@
 
   <!-- Admin Account Modal -->
   <div id="adminAccountModal" class="modal-backdrop">
-    <div class="modal" style="max-width:450px;">
+    <div class="modal" style="max-width:530px;">
       <div class="card-title"><span id="amTitle">പുതിയ അഡ്മിൻ</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('adminAccountModal')">✕</button></div>
       <input type="hidden" id="amIsNew" /><input type="hidden" id="amId" />
       <div class="grid-2">
         <div class="field"><label>പേര് *</label><input id="amName" type="text" placeholder="ഉദാ: അബ്ദുള്ള ഹാജി" /></div>
         <div class="field">
           <label>പദവി (Role) *</label>
-          <select id="amRole">
-            <option value="President">President (പ്രസിഡന്റ് — പൂർണ്ണ അനുമതി)</option>
-            <option value="Secretary">Secretary (സെക്രട്ടറി — പൂർണ്ണ അനുമതി)</option>
-            <option value="Treasurer">Treasurer (ട്രഷറർ — ഫീസ്, ഫണ്ട്, റിപ്പോർട്ട്)</option>
-            <option value="Collector">Collector (കളക്ടർ — പിരിവും രസീതും മാത്രം)</option>
-            <option value="Super Admin">Super Admin (പൂർണ്ണ അനുമതി)</option>
+          <select id="amRole" onchange="onAdminRoleChange()">
+            <option value="President">President (പ്രസിഡന്റ്)</option>
+            <option value="Secretary">Secretary (സെക്രട്ടറി)</option>
+            <option value="Treasurer">Treasurer (ട്രഷറർ)</option>
+            <option value="Collector">Collector (കളക്ടർ / വാർഡ് പ്രതിനിധി)</option>
+            <option value="Super Admin" id="amRoleSuperOpt">Super Admin (പൂർണ്ണ അധികാരം)</option>
           </select>
         </div>
         <div class="field"><label>യൂസർനെയിം *</label><input id="amUser" type="text" placeholder="ഉദാ: secretary_mh" /></div>
@@ -919,6 +919,26 @@
       <div class="field">
         <label>സ്റ്റാറ്റസ്</label>
         <select id="amStatus"><option value="Active">Active (സജീവം)</option><option value="Disabled">Disabled (നിർത്തിവെച്ചു)</option></select>
+      </div>
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:11px; padding:11px; margin:10px 0 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
+          <div style="font-size:0.83rem; font-weight:700; color:#1e40af;">🔐 അധികാരങ്ങളും അനുമതികളും തിരഞ്ഞെടുക്കുക (8 Permissions)</div>
+          <div class="btn-row" id="amPermQuickBtns">
+            <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:0.72rem;" onclick="setAllAdminPermChks(true)">എല്ലാം</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:0.72rem;" onclick="applyRoleDefaultPerms(document.getElementById('amRole').value)">പദവി ഡിഫോൾട്ട്</button>
+          </div>
+        </div>
+        <div id="amSuperPermNote" class="hidden" style="font-size:0.76rem; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:6px 9px; margin-bottom:8px;">Super Admin-ന് എപ്പോഴും എല്ലാ 8 അധികാരങ്ങളും തനിയെ ഉണ്ടായിരിക്കും.</div>
+        <div class="grid-2" style="gap:7px;">
+          <label class="fee-check" style="margin:0; padding:7px 9px; font-size:0.78rem;"><input type="checkbox" id="perm_canCollect" class="am-perm-chk" /><span>💵 പിരിവും രസീതും</span></label>
+          <label class="fee-check" style="margin:0; padding:7px 9px; font-size:0.78rem;"><input type="checkbox" id="perm_canManageMembers" class="am-perm-chk" /><span>👥 മെമ്പർമാരെ നിയന്ത്രിക്കൽ</span></label>
+          <label class="fee-check" style="margin:0; padding:7px 9px; font-size:0.78rem;"><input type="checkbox" id="perm_canManageFunds" class="am-perm-chk" /><span>🎁 പ്രത്യേക പിരിവുകൾ</span></label>
+          <label class="fee-check" style="margin:0; padding:7px 9px; font-size:0.78rem;"><input type="checkbox" id="perm_canPostNotices" class="am-perm-chk" /><span>📢 അറിയിപ്പുകൾ പോസ്റ്റ്</span></label>
+          <label class="fee-check" style="margin:0; padding:7px 9px; font-size:0.78rem;"><input type="checkbox" id="perm_canDelete" class="am-perm-chk" /><span>🗑️ ഡിലീറ്റ് / രസീത് റദ്ദാക്കൽ</span></label>
+          <label class="fee-check" style="margin:0; padding:7px 9px; font-size:0.78rem;"><input type="checkbox" id="perm_canManageSettings" class="am-perm-chk" /><span>⚙️ പൊതു സെറ്റിംഗ്സ്</span></label>
+          <label class="fee-check" style="margin:0; padding:7px 9px; font-size:0.78rem;"><input type="checkbox" id="perm_canArchive" class="am-perm-chk" /><span>🗄️ വാർഷിക ഡാറ്റ ആർക്കൈവ്</span></label>
+          <label class="fee-check" style="margin:0; padding:7px 9px; font-size:0.78rem; border-color:#93c5fd; background:#f8fafc;"><input type="checkbox" id="perm_canManageAdmins" class="am-perm-chk" /><span>🛡️ അഡ്മിൻമാരെ നിയന്ത്രിക്കൽ</span></label>
+        </div>
       </div>
       <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:11px; margin:10px 0 12px;">
         <div style="font-size:0.83rem; font-weight:700; color:var(--primary); margin-bottom:6px;">✍️ ഈ അഡ്മിന്റെ സ്വന്തം ഡിജിറ്റൽ ഒപ്പ് (രസീതിൽ തനിയെ വരാൻ)</div>
@@ -1458,11 +1478,20 @@
     document.getElementById('syncStatusText').textContent = 'സിങ്ക് ✓ (' + (d.syncedAt || '') + ')';
     document.getElementById('weakCredBanner').classList.toggle('hidden', !d.settings.isWeakAdminCreds);
 
-    // Role-based UI visibility
+    // Role-based & Custom Permission UI visibility
+    const canSeeSettingsTab = !!(perms.canManageSettings || perms.canManageAdmins || perms.canArchive);
+    document.querySelector('.tab-btn[data-tab="collect"]').classList.toggle('hidden', !perms.canCollect);
     document.querySelector('.tab-btn[data-tab="funds"]').classList.toggle('hidden', !perms.canManageFunds);
     document.querySelector('.tab-btn[data-tab="notices"]').classList.toggle('hidden', !perms.canPostNotices);
-    document.querySelector('.tab-btn[data-tab="settings"]').classList.toggle('hidden', !perms.canManageSettings);
+    document.querySelector('.tab-btn[data-tab="settings"]').classList.toggle('hidden', !canSeeSettingsTab);
     document.getElementById('adminsManageCard').classList.toggle('hidden', !perms.canManageAdmins);
+    document.getElementById('feeModeCard').classList.toggle('hidden', !perms.canManageSettings);
+    document.getElementById('contactsSettingsCard').classList.toggle('hidden', !perms.canManageSettings);
+    document.getElementById('generalSettingsCard').classList.toggle('hidden', !perms.canManageSettings);
+    document.getElementById('genPinsBtn').classList.toggle('hidden', !perms.canManageMembers);
+    document.getElementById('autoSyncBtn').classList.toggle('hidden', !perms.canManageSettings);
+    document.getElementById('archiveSectionBox').classList.toggle('hidden', !perms.canArchive);
+    document.getElementById('utilitiesCard').classList.toggle('hidden', !(perms.canManageMembers || perms.canManageSettings || perms.canArchive || perms.canManageAdmins));
     document.getElementById('addMemberBtn').classList.toggle('hidden', !perms.canManageMembers);
 
     // Stats
@@ -1528,7 +1557,7 @@
     let html = `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">കുടിശ്ശികയുള്ളവർ: <b>${list.length}</b> പേർ</div><table><thead><tr><th>ID</th><th>മെമ്പർ & വീട്ടുപേര്</th><th>വാർഡ്</th><th>മാസവരി ബാക്കി</th><th>പ്രത്യേക ഫണ്ട്</th><th>ആകെ</th><th>ആക്ഷൻ</th></tr></thead><tbody>`;
     if (list.length === 0) html += '<tr><td colspan="7">കുടിശ്ശികയുള്ളവർ ആരുമില്ല! ✓</td></tr>';
     else list.slice(0, 120).forEach(m => {
-      html += `<tr><td><b>${esc(m.memberId)}</b></td><td><b>${esc(m.memberName)}</b>${m.relationName ? ` <span style="font-size:0.74rem;color:var(--muted)">(${esc(m.relationName)})</span>` : ''}<br><span style="font-size:0.75rem;color:#065f46;">🏠 ${esc(m.houseName || '-')} • 📱 ${esc(m.mobile || 'ഇല്ല')}</span></td><td>${esc(m.wardArea || '-')}</td><td style="color:var(--danger);">₹${m.monthlyPendingTotal}</td><td style="color:var(--info);">₹${m.specialPendingTotal}</td><td><b style="color:var(--danger);">₹${m.totalPending}</b></td><td class="btn-row"><button type="button" class="btn btn-primary btn-sm" onclick="quickCollect('${esc(m.memberId)}')">പിരിവ്</button>${m.mobile ? `<button type="button" class="btn btn-wa btn-sm" onclick="sendQuickDueWA('${esc(m.memberId)}')">💬</button>` : ''}</td></tr>`;
+      html += `<tr><td><b>${esc(m.memberId)}</b></td><td><b>${esc(m.memberName)}</b>${m.relationName ? ` <span style="font-size:0.74rem;color:var(--muted)">(${esc(m.relationName)})</span>` : ''}<br><span style="font-size:0.75rem;color:#065f46;">🏠 ${esc(m.houseName || '-')} • 📱 ${esc(m.mobile || 'ഇല്ല')}</span></td><td>${esc(m.wardArea || '-')}</td><td style="color:var(--danger);">₹${m.monthlyPendingTotal}</td><td style="color:var(--info);">₹${m.specialPendingTotal}</td><td><b style="color:var(--danger);">₹${m.totalPending}</b></td><td class="btn-row">${STATE.adminData.currentAdmin.perms.canCollect ? `<button type="button" class="btn btn-primary btn-sm" onclick="quickCollect('${esc(m.memberId)}')">പിരിവ്</button>` : ''}${m.mobile ? `<button type="button" class="btn btn-wa btn-sm" onclick="sendQuickDueWA('${esc(m.memberId)}')">💬</button>` : ''}</td></tr>`;
     });
     document.getElementById('pendingTableWrap').innerHTML = html + '</tbody></table>';
   }
@@ -2265,9 +2294,15 @@
   function renderSettingsTab() {
     const d = STATE.adminData; if (!d) return;
     const s = d.settings;
-    // Admins Table
-    document.getElementById('adminsListWrap').innerHTML = '<table><thead><tr><th>പേര്</th><th>പദവി (Role)</th><th>യൂസർനെയിം</th><th>ഡിജിറ്റൽ ഒപ്പ്</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead><tbody>' +
-      (d.admins || []).map(a => `<tr><td><b>${esc(a.fullName)}</b>${a.mobile ? `<br><span style="font-size:0.72rem;color:var(--muted)">${esc(a.mobile)}</span>` : ''}</td><td><span class="badge badge-blue">${esc(a.role)}</span></td><td>${esc(a.username)}</td><td>${a.signature ? '<span class="badge badge-green">✍️ ഒപ്പ് ഉണ്ട് ✓</span>' : '<span class="badge badge-gray">പൊതു ഒപ്പ്</span>'}</td><td><span class="badge ${a.status==='Active'?'badge-green':'badge-red'}">${esc(a.status)}</span></td><td class="btn-row"><button type="button" class="btn btn-secondary btn-sm" onclick="openAdminAccountModal('${esc(a.adminId)}')">എഡിറ്റ്</button>${a.adminId !== d.currentAdmin.adminId ? `<button type="button" class="btn btn-danger btn-sm" onclick="delAdminAccount('${esc(a.adminId)}')">🗑️</button>` : ''}</td></tr>`).join('') + '</tbody></table>';
+    // Admins Table with Custom Permissions Summary
+    const meSuper = !!d.currentAdmin.isSuperAdmin;
+    document.getElementById('adminsListWrap').innerHTML = '<table><thead><tr><th>പേര്</th><th>പദവി (Role)</th><th>യൂസർനെയിം</th><th>അനുമതികൾ</th><th>ഡിജിറ്റൽ ഒപ്പ്</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead><tbody>' +
+      (d.admins || []).map(a => {
+        const isRowSuper = String(a.role || '').toLowerCase() === 'super admin';
+        const canEditRow = meSuper || !isRowSuper;
+        const pBadge = formatPermSummaryBadge(a.perms || getDefaultRolePermsClient(a.role));
+        return `<tr><td><b>${esc(a.fullName)}</b>${a.mobile ? `<br><span style="font-size:0.72rem;color:var(--muted)">${esc(a.mobile)}</span>` : ''}</td><td><span class="badge badge-blue">${esc(a.role)}</span></td><td>${esc(a.username)}</td><td>${pBadge}</td><td>${a.signature ? '<span class="badge badge-green">✍️ ഒപ്പ് ഉണ്ട് ✓</span>' : '<span class="badge badge-gray">പൊതു ഒപ്പ്</span>'}</td><td><span class="badge ${a.status==='Active'?'badge-green':'badge-red'}">${esc(a.status)}</span></td><td class="btn-row">${canEditRow ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openAdminAccountModal('${esc(a.adminId)}')">എഡിറ്റ്</button>` : '<span class="badge badge-gray">🔒 Super</span>'}${canEditRow && a.adminId !== d.currentAdmin.adminId ? `<button type="button" class="btn btn-danger btn-sm" onclick="delAdminAccount('${esc(a.adminId)}')">🗑️</button>` : ''}</td></tr>`;
+      }).join('') + '</tbody></table>';
 
     // Fee Mode
     document.getElementById('setFeeMode').value = s.feeMode || 'INDIVIDUAL';
@@ -2370,9 +2405,80 @@
     try { const res = await apiCall('bulkUpdateMonthlyFee', { newFee: amt, wardFilter: w }, 'പുതുക്കുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
   }
 
+  const ADMIN_PERM_META = [
+    { key: 'canCollect', short: 'പിരിവ്' },
+    { key: 'canManageMembers', short: 'മെമ്പർമാർ' },
+    { key: 'canManageFunds', short: 'ഫണ്ടുകൾ' },
+    { key: 'canPostNotices', short: 'അറിയിപ്പ്' },
+    { key: 'canDelete', short: 'ഡിലീറ്റ്' },
+    { key: 'canManageSettings', short: 'സെറ്റിംഗ്സ്' },
+    { key: 'canArchive', short: 'ആർക്കൈവ്' },
+    { key: 'canManageAdmins', short: 'അഡ്മിൻ' }
+  ];
+
+  function getDefaultRolePermsClient(role) {
+    const r = String(role || '').trim().toLowerCase();
+    if (r === 'super admin' || r === 'president' || r === 'secretary') {
+      return { canCollect: true, canManageMembers: true, canManageFunds: true, canPostNotices: true, canDelete: true, canManageSettings: true, canArchive: true, canManageAdmins: true };
+    }
+    if (r === 'treasurer') {
+      return { canCollect: true, canManageMembers: true, canManageFunds: true, canPostNotices: true, canDelete: true, canManageSettings: true, canArchive: true, canManageAdmins: false };
+    }
+    return { canCollect: true, canManageMembers: false, canManageFunds: false, canPostNotices: false, canDelete: false, canManageSettings: false, canArchive: false, canManageAdmins: false };
+  }
+
+  function formatPermSummaryBadge(perms) {
+    const enabled = ADMIN_PERM_META.filter(p => perms && perms[p.key]);
+    const cnt = enabled.length;
+    if (cnt === ADMIN_PERM_META.length) {
+      return '<span class="badge badge-green">എല്ലാം (8/8)</span>';
+    }
+    const labels = enabled.map(p => p.short).join(', ') || 'ഒന്നുമില്ല';
+    return `<span class="badge badge-amber">${cnt}/8 അനുമതി</span><div style="font-size:0.69rem;color:var(--muted);margin-top:2px;max-width:170px;line-height:1.3;">${esc(labels)}</div>`;
+  }
+
+  function setAdminPermCheckboxes(perms, isSuper) {
+    ADMIN_PERM_META.forEach(p => {
+      const el = document.getElementById('perm_' + p.key);
+      if (!el) return;
+      el.checked = isSuper ? true : !!(perms && perms[p.key]);
+      el.disabled = !!isSuper;
+    });
+    document.getElementById('amSuperPermNote').classList.toggle('hidden', !isSuper);
+    document.getElementById('amPermQuickBtns').classList.toggle('hidden', !!isSuper);
+  }
+
+  function setAllAdminPermChks(val) {
+    ADMIN_PERM_META.forEach(p => {
+      const el = document.getElementById('perm_' + p.key);
+      if (el && !el.disabled) el.checked = !!val;
+    });
+  }
+
+  function applyRoleDefaultPerms(role) {
+    const isSuper = String(role || '').toLowerCase() === 'super admin';
+    setAdminPermCheckboxes(getDefaultRolePermsClient(role), isSuper);
+  }
+
+  function onAdminRoleChange() {
+    applyRoleDefaultPerms(document.getElementById('amRole').value);
+  }
+
+  function collectAdminPermCheckboxes() {
+    const out = {};
+    ADMIN_PERM_META.forEach(p => {
+      const el = document.getElementById('perm_' + p.key);
+      out[p.key] = !!(el && el.checked);
+    });
+    return out;
+  }
+
   function openAdminAccountModal(aid) {
     document.getElementById('amSignFile').value = '';
     clearCanvasById('amSignPadCanvas');
+    const meSuper = !!(STATE.adminData && STATE.adminData.currentAdmin && STATE.adminData.currentAdmin.isSuperAdmin);
+    const superOpt = document.getElementById('amRoleSuperOpt');
+    if (superOpt) { superOpt.disabled = !meSuper; superOpt.hidden = !meSuper; }
     if (!aid) {
       document.getElementById('amTitle').textContent = 'പുതിയ അഡ്മിൻ ചേർക്കുക'; document.getElementById('amIsNew').value = '1'; document.getElementById('amId').value = '';
       document.getElementById('amName').value = ''; document.getElementById('amRole').value = 'Secretary'; document.getElementById('amUser').value = '';
@@ -2381,6 +2487,7 @@
       document.getElementById('amSignLabel').value = '';
       STATE.amSignData = '';
       document.getElementById('amSignPrev').style.display = 'none';
+      applyRoleDefaultPerms('Secretary');
     } else {
       const a = (STATE.adminData.admins || []).find(x => x.adminId === aid); if (!a) return;
       document.getElementById('amTitle').textContent = 'അഡ്മിൻ എഡിറ്റ് (' + a.adminId + ')'; document.getElementById('amIsNew').value = '0'; document.getElementById('amId').value = aid;
@@ -2390,22 +2497,27 @@
       document.getElementById('amSignLabel').value = a.signLabel || '';
       STATE.amSignData = a.signature || '';
       const p = document.getElementById('amSignPrev'); p.src = STATE.amSignData; p.style.display = STATE.amSignData ? 'block' : 'none';
+      const isSuper = String(a.role || '').toLowerCase() === 'super admin';
+      setAdminPermCheckboxes(a.perms || getDefaultRolePermsClient(a.role), isSuper);
     }
     openModal('adminAccountModal');
   }
   async function submitAdminAccount() {
     const newU = document.getElementById('amUser').value.trim(), newP = document.getElementById('amPass').value.trim();
+    const roleVal = document.getElementById('amRole').value;
+    const permsVal = collectAdminPermCheckboxes();
     try {
       const res = await apiCall('saveAdminAccount', {
         isNew: document.getElementById('amIsNew').value === '1',
         adminId: document.getElementById('amId').value,
         fullName: document.getElementById('amName').value.trim(),
-        role: document.getElementById('amRole').value,
+        role: roleVal,
         newUsername: newU, newPassword: newP,
         mobile: document.getElementById('amMob').value.trim(),
         status: document.getElementById('amStatus').value,
         signature: STATE.amSignData,
-        signLabel: document.getElementById('amSignLabel').value.trim()
+        signLabel: document.getElementById('amSignLabel').value.trim(),
+        permissions: permsVal
       }, 'സേവ് ചെയ്യുന്നു...');
       if (res.updatedSelf) {
         STATE.admUser = newU;
