@@ -1,5 +1,5 @@
 /* Mahallu Fee Management System — PWA Service Worker */
-const CACHE_NAME = 'mahallu-fee-pwa-v13';
+const CACHE_NAME = 'mahallu-fee-pwa-v14';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -41,6 +41,18 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       }).catch(() => caches.match(req).then(c => c || caches.match('./index.html')))
+    );
+  }
+});
+
+self.addEventListener('sync', (event) => {
+  if (event && event.tag === 'mahallu-offline-fee-sync') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+        list.forEach((client) => {
+          try { client.postMessage({ type: 'MAHALLU_TRIGGER_OFFLINE_SYNC' }); } catch (e) {}
+        });
+      })
     );
   }
 });

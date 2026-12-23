@@ -162,6 +162,12 @@
       #printReportArea th, #printReportArea td { border: 1px solid #999; padding: 5px 7px; }
       #printReportArea th { background: #ecfdf5 !important; -webkit-print-color-adjust: exact; }
     }
+    .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; display: inline-block; flex-shrink: 0; }
+    .pulse-dot.offline { background: #f59e0b; }
+    .oq-pill { padding: 5px 10px; border-radius: 999px; border: 1px solid #f59e0b; background: #fffbeb; color: #92400e; font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .oq-pill.conflict { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+    .oq-item { border: 1px solid var(--border); border-radius: 11px; padding: 11px; margin-bottom: 9px; background: #fff; }
+    .oq-item.conflict { border-color: #fca5a5; background: #fef2f2; }
     html.adm-boot #publicSection { display: none !important; }
     html.adm-boot #adminSection { display: block !important; }
     html.mem-boot #pubLoginCard { display: none !important; }
@@ -363,10 +369,12 @@
     <section id="adminSection" class="hidden">
       <div class="sync-bar">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="netPulseDot" class="pulse-dot"></span>
           <span id="adminIdentityBadge" class="badge badge-green">അഡ്മിൻ</span>
           <span id="syncStatusText" style="font-size:0.78rem; color:var(--primary); font-weight:600;">സിങ്ക് ✓</span>
         </div>
         <div class="btn-row">
+          <button type="button" id="offlineQueuePill" class="oq-pill hidden" onclick="openOfflineQueueModal()">⏳ സിങ്ക് കാത്തിരിക്കുന്നു: 0</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="openMySignModal()">✍️ എന്റെ ഒപ്പ്</button>
           <a id="openSheetLink" href="#" target="_blank" class="btn btn-outline btn-sm">📊 Google Sheet</a>
           <button type="button" class="btn btn-primary btn-sm" onclick="runFullSync()">☁️ സിങ്ക്</button>
@@ -432,6 +440,10 @@
 
       <!-- TAB 2: COLLECTION -->
       <div id="tab-collect" class="admin-tab-pane hidden">
+        <div id="colOfflineBanner" class="helper warn hidden" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span><b>📴 ഓഫ്‌ലൈൻ മോഡ്:</b> നെറ്റ് ഇല്ലാതെയും മാസവരിയും പ്രത്യേക പിരിവും സ്വീകരിച്ച് രസീത് നൽകാം. ഇന്റർനെറ്റ് തിരികെ വരുമ്പോൾ തനിയെ Google Sheet-ലേക്ക് സിങ്ക് ആകും.</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openOfflineQueueModal()">📋 ഓഫ്‌ലൈൻ ക്യൂ</button>
+        </div>
         <div class="card">
           <div class="card-title">
             <span>💵 മാസവരി & പ്രത്യേക പിരിവ് സ്വീകരിക്കുക</span>
@@ -447,7 +459,10 @@
         <div id="collectWorkArea" class="card hidden">
           <div class="card-title">
             <span id="colMName">-</span>
-            <span id="colMId" class="badge badge-green">-</span>
+            <div class="btn-row">
+              <span id="colMId" class="badge badge-green">-</span>
+              <button type="button" id="colLiveRefreshBtn" class="btn btn-outline btn-sm" onclick="reloadSelectedCollectMemberLive()" title="Google Sheet-ൽ നിന്ന് പുതിയ കണക്ക് എടുക്കുക">🔄 പുതുക്കുക</button>
+            </div>
           </div>
           <div id="colMInfo" style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;"></div>
 
@@ -482,7 +497,7 @@
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
           <div class="grid-2">
-            <div class="field"><label>രസീത് നമ്പർ</label><input id="colReceiptNo" type="text" /></div>
+            <div class="field"><label>രസീത് നമ്പർ</label><input id="colReceiptNo" type="text" oninput="STATE.receiptNoManuallyEdited=true" /></div>
             <div class="field"><label>തീയതി</label><input id="colDate" type="date" /></div>
             <div class="field">
               <label>പണമടച്ച രീതി</label>
@@ -844,7 +859,19 @@
 
         <!-- 5. Utilities, Pins, Backup, Archive & Activity Log -->
         <div id="utilitiesCard" class="card">
-          <div class="card-title">🛠️ സുരക്ഷ, ബാക്കപ്പ് & വാർഷിക ആർക്കൈവ്</div>
+          <div class="card-title">🛠️ സുരക്ഷ, ഓഫ്‌ലൈൻ സിങ്ക്, ബാക്കപ്പ് & വാർഷിക ആർക്കൈവ്</div>
+          <div style="border:1px solid #fcd34d; border-radius:11px; padding:11px; background:#fffbeb; margin-bottom:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <div style="font-weight:700; font-size:0.85rem; color:#92400e;">📴 ഓഫ്‌ലൈൻ ഓട്ടോ-സിങ്ക് & ഫോൺ കോഡ് (Multi-Phone Safety)</div>
+              <span id="settingsOqBadge" class="badge badge-green">എല്ലാം സിങ്ക് ആയി ✓</span>
+            </div>
+            <div style="font-size:0.75rem; color:#78350f; margin-bottom:8px;">ഒന്നിലധികം ഫോണുകളിൽ (പ്രസിഡന്റ് / സെക്രട്ടറി / ട്രഷറർ / കളക്ടർ) ഒരേസമയം ഓഫ്‌ലൈൻ പിരിവ് നടത്തുമ്പോൾ രസീത് നമ്പർ കൂട്ടിമുട്ടാതിരിക്കാൻ ഓരോ ഫോണിനും വ്യത്യസ്ത കോഡ് നൽകാം (ഉദാ: <b>A</b>, <b>B</b>, <b>C</b>). ഓൺലൈനിൽ സാധാരണ നമ്പറും, ഓഫ്‌ലൈനിൽ മാത്രം <code>1051-A</code> എന്നും വരും.</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <input id="deviceCodeInput" type="text" maxlength="4" placeholder="ഉദാ: A" style="width:105px; text-transform:uppercase; font-weight:700;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveDeviceCodeSetting('deviceCodeInput')">💾 ഫോൺ കോഡ് സേവ്</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openOfflineQueueModal()">📋 ഓഫ്‌ലൈൻ ക്യൂ കാണുക</button>
+            </div>
+          </div>
           <div class="btn-row" style="margin-bottom:12px;">
             <button type="button" id="genPinsBtn" class="btn btn-primary btn-sm" onclick="generateAllMissingPins()">🔑 ഇല്ലാത്ത മെമ്പർമാർക്ക് PIN സൃഷ്ടിക്കുക</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="downloadBackupJSON()">💾 ഫുൾ ബാക്കപ്പ് (JSON)</button>
@@ -1140,10 +1167,34 @@
     </div>
   </div>
 
+  <!-- Offline Auto-Sync Queue Modal -->
+  <div id="offlineQueueModal" class="modal-backdrop">
+    <div class="modal" style="max-width:500px;">
+      <div class="card-title">
+        <span>📴 ഓഫ്‌ലൈൻ പിരിവ് സിങ്ക് ക്യൂ</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('offlineQueueModal')">✕ അടയ്ക്കുക</button>
+      </div>
+      <div id="oqModalSummary" class="helper" style="font-size:0.8rem;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:0.76rem; font-weight:700; color:#374151;">📱 ഈ ഫോൺ കോഡ്:</span>
+          <input id="oqDeviceCodeInput" type="text" maxlength="4" style="width:76px; padding:4px 7px; font-size:0.8rem; text-transform:uppercase; font-weight:700;" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="saveDeviceCodeSetting('oqDeviceCodeInput')">സേവ്</button>
+        </div>
+        <span id="oqNetStateBadge" class="badge badge-green">ഓൺലൈൻ ✓</span>
+      </div>
+      <div class="btn-row" style="margin-bottom:11px;">
+        <button type="button" id="oqSyncNowBtn" class="btn btn-primary btn-sm" onclick="processOfflineQueue(false)">☁️ ഇപ്പോൾ സിങ്ക് ചെയ്യുക</button>
+      </div>
+      <div id="oqModalList"></div>
+    </div>
+  </div>
+
   <!-- Digital Receipt Modal -->
   <div id="receiptModal" class="modal-backdrop">
     <div class="modal">
       <div class="card-title"><span>🧾 ഡിജിറ്റൽ രസീത്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('receiptModal')">✕ അടയ്ക്കുക</button></div>
+      <div id="rcOfflineBadge" class="helper warn hidden" style="margin-bottom:10px; font-size:0.78rem;">⏳ <b>ഓഫ്‌ലൈൻ രസീത്:</b> ഫോണിൽ സുരക്ഷിതമായി സേവ് ചെയ്തിട്ടുണ്ട് — ഇന്റർനെറ്റ് തിരികെ വരുമ്പോൾ തനിയെ Google Sheet-ലേക്ക് സിങ്ക് ആകും.</div>
       <div id="receiptCanvasArea">
         <div class="rc-head"><img id="rcLogo" style="display:none;" /><h2 id="rcTitle">-</h2><p id="rcSub">-</p><span class="rc-tag">മഹല്ല് വരിസംഖ്യ / ഫണ്ട് റസിപ്റ്റ്</span></div>
         <div class="rc-row"><span class="k">രസീത് നമ്പർ:</span><span class="v" id="rcNo">-</span></div>
@@ -1211,7 +1262,8 @@
     limits: { pending: 100, members: 100, rem: 100, rec: 50, rep: 100 },
     recSearchRows: null, recSearchQuery: '', repQuerySeq: 0, recQuerySeq: 0,
     bulkQueue: { active: false, mode: 'pending', ids: [], idx: 0, sent: 0, skipped: 0, awaiting: false },
-    busy: false, latestNotices: [], lastFocusedTpl: 'dueRemTpl', bgHydrating: false
+    busy: false, latestNotices: [], lastFocusedTpl: 'dueRemTpl', bgHydrating: false,
+    offlineSyncing: false, receiptNoManuallyEdited: false, autoSuggestedReceiptNo: '', offlineSyncTimer: null
   };
 
   function debounce(fn, w = 180) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), w); }; }
@@ -1391,14 +1443,16 @@
     openModal('adminLoginModal');
   }
 
-  function apiCall(action, payload = {}, loaderMsg = 'ലോഡ് ചെയ്യുന്നു...', silent = false) {
+  function apiCall(action, payload = {}, loaderMsg = 'ലോഡ് ചെയ്യുന്നു...', silent = false, opts = {}) {
     const req = { ...payload };
     if (STATE.sessionToken && req.sessionToken === undefined && !['getPublicInfo','memberCheck','changeMemberPin','adminLogin'].includes(action)) {
       req.sessionToken = STATE.sessionToken;
     }
     if (!silent) showLoader(loaderMsg);
     return new Promise((resolve, reject) => {
+      let timer = null;
       const done = (res) => {
+        if (timer) clearTimeout(timer);
         if (!silent) hideLoader();
         if (res && res.ok) resolve(res);
         else {
@@ -1411,13 +1465,30 @@
           errObj.sessionExpired = !!(res && res.sessionExpired);
           errObj.authFailed = !!(res && res.authFailed);
           errObj.locked = !!(res && res.locked);
+          errObj.conflict = !!(res && res.conflict);
+          errObj.conflictType = (res && res.conflictType) || '';
           reject(errObj);
         }
       };
-      const fail = (err) => { if (!silent) { hideLoader(); toast('കണക്ഷൻ പിശക്: ' + (err.message || err)); } reject(err); };
+      const fail = (err) => {
+        if (timer) clearTimeout(timer);
+        if (!silent) hideLoader();
+        const errObj = (err instanceof Error) ? err : new Error(String(err || 'Network error'));
+        errObj.isNetworkError = true;
+        if (!silent && !(opts && opts.suppressNetToast)) toast('കണക്ഷൻ പിശക്: ' + (errObj.message || errObj));
+        reject(errObj);
+      };
       if (SCRIPT_URL && SCRIPT_URL !== 'PASTE_MAHALLU_WEB_APP_URL_HERE') {
-        fetch(SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, ...req }) })
-          .then(r => r.json()).then(done).catch(fail);
+        const fetchOpts = { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, ...req }) };
+        if (opts && opts.timeoutMs && typeof AbortController !== 'undefined') {
+          const ac = new AbortController();
+          fetchOpts.signal = ac.signal;
+          timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, opts.timeoutMs);
+        }
+        fetch(SCRIPT_URL, fetchOpts).then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(done).catch(fail);
       } else if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run.withSuccessHandler(done).withFailureHandler(fail).clientCall(action, req);
       } else {
@@ -1890,6 +1961,10 @@
       document.getElementById('adminSection').classList.remove('hidden');
       document.getElementById('adminToggleBtn').textContent = '🌐';
       hydrateAdminUI();
+      startOfflineAutoSyncLoop();
+      if (navigator.onLine !== false && getOfflineQueue().some(x => x.status === 'pending')) {
+        processOfflineQueue(true);
+      }
     } catch (e) {}
   }
 
@@ -1898,6 +1973,7 @@
     STATE.admUser = ''; STATE.sessionToken = ''; STATE.adminData = null;
     safeDel('mh_adm_token'); safeDel('mh_adm_sess'); clearAdminCache();
     document.documentElement.classList.remove('adm-boot');
+    if (STATE.offlineSyncTimer) { clearInterval(STATE.offlineSyncTimer); STATE.offlineSyncTimer = null; }
     if (tok) apiCall('adminLogout', { sessionToken: tok }, '', true).catch(() => {});
     document.getElementById('adminSection').classList.add('hidden');
     document.getElementById('publicSection').classList.remove('hidden');
@@ -1917,6 +1993,9 @@
   }
 
   async function runFullSync() {
+    if (navigator.onLine !== false && getOfflineQueue().some(x => x.status === 'pending')) {
+      await processOfflineQueue(false);
+    }
     try {
       const res = await apiCall('syncSheetNow', {}, 'ഷീറ്റ് സിങ്ക് ചെയ്യുന്നു...');
       STATE.adminData = res.data;
@@ -1968,6 +2047,8 @@
       r._q = [r.receiptNo, r.memberId, r.memberName, r.houseName, r.wardArea, r.mobile].join(' ').toLowerCase();
       STATE.receiptMap.set(r.receiptNo, r);
     });
+    reapplyPendingQueueOverlay(d);
+    updateOfflineQueueUI();
 
     STATE.pubInfo = { settings: d.settings, publicNotices: (d.notices || []).filter(n => n.status === 'Active' && n.target === 'PUBLIC') };
     applyHeaderAndPublicUI(d.settings);
@@ -2132,11 +2213,523 @@
     else filterCollectMembers();
   }
 
+  /* ==================== MULTI-PHONE SAFE OFFLINE AUTO-SYNC QUEUE ==================== */
+  function ymToIntClient(ym) {
+    if (!ym || ym.length < 7) return 0;
+    return parseInt(ym.slice(0, 4), 10) * 12 + (parseInt(ym.slice(5, 7), 10) - 1);
+  }
+  function intToYMClient(n) {
+    const y = Math.floor(n / 12), m = (n % 12) + 1;
+    return y + '-' + (m < 10 ? '0' + m : String(m));
+  }
+
+  function getDeviceCode() {
+    let code = String(safeGet('mh_device_code_v1') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (!code) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      code = 'D' + chars[Math.floor(Math.random() * chars.length)] + chars[Math.floor(Math.random() * chars.length)];
+      safeSet('mh_device_code_v1', code);
+    }
+    return code;
+  }
+
+  function saveDeviceCodeSetting(inputId) {
+    const el = document.getElementById(inputId || 'deviceCodeInput');
+    if (!el) return;
+    const cleaned = String(el.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (!cleaned) return toast('കുറഞ്ഞത് 1 ഇംഗ്ലീഷ് അക്ഷരമോ അക്കമോ (ഉദാ: A, B, C) നൽകുക.');
+    safeSet('mh_device_code_v1', cleaned);
+    ['deviceCodeInput', 'oqDeviceCodeInput'].forEach(id => {
+      const inp = document.getElementById(id);
+      if (inp) inp.value = cleaned;
+    });
+    toast('ഈ ഫോണിന്റെ ഓഫ്‌ലൈൻ കോഡ് "' + cleaned + '" എന്ന് സേവ് ചെയ്തു ✓');
+  }
+
+  function getOfflineQueue() {
+    try {
+      const raw = safeGet('mh_offline_queue_v1');
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveOfflineQueue(arr) {
+    try { safeSet('mh_offline_queue_v1', JSON.stringify(arr || [])); } catch (e) {}
+    updateOfflineQueueUI();
+  }
+
+  function stripDeviceSuffixClient(recNo) {
+    const s = String(recNo || '').trim();
+    const m = s.match(/^(.+?\d+)-[A-Za-z0-9]{1,4}$/);
+    return m ? m[1] : s;
+  }
+
+  function incrementReceiptNoClient(lastNo) {
+    const s = stripDeviceSuffixClient(lastNo || '1000');
+    const m = s.match(/^(.*?)(\d+)$/);
+    if (!m) return s + '1';
+    return m[1] + String(parseInt(m[2], 10) + 1).padStart(m[2].length, '0');
+  }
+
+  function makeClientTxId() {
+    return 'MHTX_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function formatOfflineReceiptNo(rawReceiptNo, isManual) {
+    const clean = String(rawReceiptNo || '').trim();
+    if (isManual) return clean;
+    return stripDeviceSuffixClient(clean) + '-' + getDeviceCode();
+  }
+
+  function registerBackgroundSyncTag() {
+    try {
+      if ('serviceWorker' in navigator && 'SyncManager' in window) {
+        navigator.serviceWorker.ready.then(reg => {
+          if (reg && reg.sync) reg.sync.register('mahallu-offline-fee-sync').catch(() => {});
+        }).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  function startOfflineAutoSyncLoop() {
+    if (STATE.offlineSyncTimer) clearInterval(STATE.offlineSyncTimer);
+    if (!STATE.sessionToken) return;
+    STATE.offlineSyncTimer = setInterval(() => {
+      if (!STATE.sessionToken || document.hidden) return;
+      if (navigator.onLine !== false && getOfflineQueue().some(x => x.status === 'pending')) {
+        processOfflineQueue(true);
+      }
+    }, 60000);
+  }
+
+  function updateOfflineQueueUI() {
+    const q = getOfflineQueue();
+    const pendingCnt = q.filter(x => x.status === 'pending' || x.status === 'syncing').length;
+    const conflictCnt = q.filter(x => x.status === 'conflict').length;
+    const online = navigator.onLine !== false;
+
+    const dot = document.getElementById('netPulseDot');
+    if (dot) dot.classList.toggle('offline', !online);
+
+    const colBan = document.getElementById('colOfflineBanner');
+    if (colBan) colBan.classList.toggle('hidden', online);
+
+    const pill = document.getElementById('offlineQueuePill');
+    if (pill) {
+      if (conflictCnt > 0) {
+        pill.className = 'oq-pill conflict';
+        pill.textContent = `⚠️ സിങ്ക് ശ്രദ്ധിക്കുക: ${conflictCnt}` + (pendingCnt > 0 ? ` (+${pendingCnt})` : '');
+      } else if (pendingCnt > 0) {
+        pill.className = 'oq-pill';
+        pill.textContent = STATE.offlineSyncing ? `🔄 സിങ്ക് ചെയ്യുന്നു (${pendingCnt})...` : `⏳ സിങ്ക് കാത്തിരിക്കുന്നു: ${pendingCnt}`;
+      } else {
+        pill.className = 'oq-pill hidden';
+      }
+    }
+
+    const sBadge = document.getElementById('settingsOqBadge');
+    if (sBadge) {
+      if (conflictCnt > 0) { sBadge.className = 'badge badge-red'; sBadge.textContent = `⚠️ ${conflictCnt} കോൺഫ്ലിക്റ്റ്`; }
+      else if (pendingCnt > 0) { sBadge.className = 'badge badge-amber'; sBadge.textContent = `⏳ ${pendingCnt} സിങ്ക് ബാക്കി`; }
+      else { sBadge.className = 'badge badge-green'; sBadge.textContent = 'എല്ലാം സിങ്ക് ആയി ✓'; }
+    }
+
+    const code = getDeviceCode();
+    ['deviceCodeInput', 'oqDeviceCodeInput'].forEach(id => {
+      const inp = document.getElementById(id);
+      if (inp && document.activeElement !== inp) inp.value = code;
+    });
+
+    const oqModal = document.getElementById('offlineQueueModal');
+    if (oqModal && oqModal.classList.contains('show')) {
+      renderOfflineQueueModalBody();
+    }
+  }
+
+  function openOfflineQueueModal() {
+    renderOfflineQueueModalBody();
+    openModal('offlineQueueModal');
+  }
+
+  function renderOfflineQueueModalBody() {
+    const q = getOfflineQueue();
+    const pendingCnt = q.filter(x => x.status === 'pending' || x.status === 'syncing').length;
+    const conflictCnt = q.filter(x => x.status === 'conflict').length;
+    const online = navigator.onLine !== false;
+
+    const netB = document.getElementById('oqNetStateBadge');
+    if (netB) {
+      netB.textContent = online ? 'ഓൺലൈൻ ✓' : 'ഓഫ്‌ലൈൻ (നെറ്റ് ഇല്ല)';
+      netB.className = 'badge ' + (online ? 'badge-green' : 'badge-red');
+    }
+    const syncBtn = document.getElementById('oqSyncNowBtn');
+    if (syncBtn) {
+      syncBtn.disabled = !online || STATE.offlineSyncing || pendingCnt === 0;
+      syncBtn.textContent = STATE.offlineSyncing ? '🔄 സിങ്ക് ചെയ്യുന്നു...' : `☁️ ഇപ്പോൾ സിങ്ക് ചെയ്യുക (${pendingCnt})`;
+    }
+    const sumEl = document.getElementById('oqModalSummary');
+    if (sumEl) {
+      sumEl.innerHTML = q.length === 0
+        ? '✅ ഓഫ്‌ലൈൻ ക്യൂ ശൂന്യമാണ് — എല്ലാ പിരിവ് രസീതുകളും Google Sheet-ൽ സിങ്ക് ആയിട്ടുണ്ട്.'
+        : `കാത്തിരിക്കുന്നവ: <b>${pendingCnt}</b> • ശ്രദ്ധിക്കേണ്ടവ (Conflict): <b style="color:var(--danger)">${conflictCnt}</b>. ഇന്റർനെറ്റ് ലഭിക്കുമ്പോൾ കാത്തിരിക്കുന്നവ തനിയെ സിങ്ക് ആകും.`;
+    }
+    const listEl = document.getElementById('oqModalList');
+    if (!listEl) return;
+    if (q.length === 0) {
+      listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:14px;font-size:0.84rem;">ഓഫ്‌ലൈൻ രസീതുകൾ ഒന്നുമില്ല ✓</div>';
+      return;
+    }
+    listEl.innerHTML = q.map((item, idx) => {
+      const isConf = item.status === 'conflict';
+      const itemsTxt = [
+        ...(item.months || []).map(m => formatYM(m.ym) + ' (₹' + m.amount + ')'),
+        ...(item.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക ₹' + item.oldBalancePay] : []),
+        ...(item.funds || []).map(f => {
+          const fObj = STATE.fundMap.get(f.fundId);
+          return (fObj ? fObj.fundName : f.fundId) + ' (₹' + f.amount + ')';
+        })
+      ].join(', ');
+      const statusBadge = isConf
+        ? '<span class="badge badge-red">⚠️ Conflict</span>'
+        : '<span class="badge badge-amber">⏳ സിങ്ക് കാത്തിരിക്കുന്നു</span>';
+      const conflictCtrl = isConf ? `
+        <div style="font-size:0.78rem; color:#991b1b; background:#fff; border:1px solid #fecaca; border-radius:8px; padding:7px 9px; margin:7px 0;">
+          <b>കാരണം:</b> ${esc(item.errorMsg || 'സിങ്ക് പിശക്')}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:6px;">
+          <input type="text" id="oqRecEdit_${idx}" value="${esc(item.receiptNo)}" style="width:130px; padding:5px 8px; font-size:0.8rem;" placeholder="പുതിയ രസീത് നം." />
+          <button type="button" class="btn btn-primary btn-sm" onclick="retryOfflineQueueItem(${idx})">🔄 വീണ്ടും സിങ്ക്</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeOfflineQueueItem(${idx})">🗑️ ഒഴിവാക്കുക</button>
+        </div>` : `
+        <div class="btn-row" style="margin-top:6px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="removeOfflineQueueItem(${idx})">🗑️ ഒഴിവാക്കുക</button>
+        </div>`;
+      return `<div class="oq-item ${isConf ? 'conflict' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div><b>#${esc(item.receiptNo)}</b> — ${esc(item.memberName)} <span class="badge badge-gray">${esc(item.memberId)}</span></div>
+          ${statusBadge}
+        </div>
+        <div style="font-size:0.77rem; color:var(--muted); margin-top:3px;">${esc(item.date)} • ${esc(item.mode)} • <b>₹${item.totalAmount}</b></div>
+        <div style="font-size:0.77rem; color:#374151; margin-top:2px;">${esc(itemsTxt)}</div>
+        ${conflictCtrl}
+      </div>`;
+    }).join('');
+  }
+
+  function retryOfflineQueueItem(idx) {
+    const q = getOfflineQueue();
+    if (!q[idx]) return;
+    const inp = document.getElementById('oqRecEdit_' + idx);
+    if (inp && inp.value.trim()) q[idx].receiptNo = inp.value.trim();
+    q[idx].status = 'pending';
+    q[idx].errorMsg = '';
+    saveOfflineQueue(q);
+    processOfflineQueue(false);
+  }
+
+  function removeOfflineQueueItem(idx) {
+    const q = getOfflineQueue();
+    if (!q[idx]) return;
+    if (!confirm(`രസീത് #${q[idx].receiptNo} (${q[idx].memberName}) ഓഫ്‌ലൈൻ ക്യൂവിൽ നിന്ന് ഒഴിവാക്കണമോ?`)) return;
+    q.splice(idx, 1);
+    saveOfflineQueue(q);
+    toast('ഓഫ്‌ലൈൻ ക്യൂവിൽ നിന്ന് ഒഴിവാക്കി.');
+    if (navigator.onLine && STATE.sessionToken) refreshAdminData(true);
+  }
+
+  function buildLocalOfflineReceiptObject(opts) {
+    const isGuest = !!opts.isGuest;
+    const l = opts.ledger;
+    const m = (!isGuest && l) ? l.member : null;
+    const ca = (STATE.adminData && STATE.adminData.currentAdmin) || {};
+    const paidMonthsList = [];
+    const paidByM = {};
+    let totalAmount = 0;
+    (opts.months || []).forEach(x => {
+      paidMonthsList.push(x.ym);
+      paidByM[x.ym] = (paidByM[x.ym] || 0) + Number(x.amount || 0);
+      totalAmount += Number(x.amount || 0);
+    });
+    totalAmount += Number(opts.oldBalancePay || 0);
+    const paidFundsOut = (opts.funds || []).map(f => {
+      const fObj = STATE.fundMap.get(f.fundId);
+      totalAmount += Number(f.amount || 0);
+      return { fundId: f.fundId, fundName: fObj ? fObj.fundName : f.fundId, amount: Number(f.amount || 0) };
+    });
+
+    let remainingPending = 0, monthlyPendingTotal = 0, specialPendingTotal = 0, newOldRem = 0;
+    const remMonthsAll = [];
+    let newPaidFuture = {};
+    let newFundPaid = {};
+
+    if (m && l) {
+      newOldRem = Math.max(0, Number(m.oldBalanceRemaining || 0) - Number(opts.oldBalancePay || 0));
+      let remMSum = 0;
+      (l.pendingMonthsAll || []).forEach(pm => {
+        const paidNow = paidByM[pm.ym] || 0;
+        const left = Math.max(0, Number(pm.amount || 0) - paidNow);
+        if (left > 0) {
+          remMonthsAll.push({ ...pm, amount: left, paidAmount: Number(pm.paidAmount || 0) + paidNow, isPartial: (Number(pm.paidAmount || 0) + paidNow) > 0 });
+          remMSum += left;
+        }
+      });
+      monthlyPendingTotal = newOldRem + remMSum;
+
+      const cachedM = STATE.memberMap.get(m.memberId);
+      const curInt = ymToIntClient((STATE.adminData && STATE.adminData.currentYM) || opts.date.slice(0, 7));
+      newPaidFuture = { ...((cachedM && cachedM.paidFuture) || {}) };
+      (opts.months || []).forEach(x => {
+        if (ymToIntClient(x.ym) > curInt) newPaidFuture[x.ym] = Number(newPaidFuture[x.ym] || 0) + Number(x.amount || 0);
+      });
+
+      newFundPaid = { ...((cachedM && cachedM.fundPaid) || {}) };
+      paidFundsOut.forEach(pf => {
+        newFundPaid[pf.fundId] = Number(newFundPaid[pf.fundId] || 0) + pf.amount;
+      });
+      ((STATE.adminData && STATE.adminData.funds) || []).forEach(f => {
+        if (f.fundType === 'FIXED_ALL' && f.status === 'Active' && m.status === 'Active') {
+          specialPendingTotal += Math.max(0, Number(f.targetAmount || 0) - Number(newFundPaid[f.fundId] || 0));
+        }
+      });
+      remainingPending = monthlyPendingTotal + specialPendingTotal;
+    }
+
+    return {
+      receiptNo: opts.finalReceiptNo,
+      date: opts.date,
+      memberId: m ? m.memberId : 'GUEST',
+      memberName: m ? m.memberName : (opts.note || 'പൊതു സംഭാവന'),
+      relationName: m ? (m.relationName || '') : '',
+      houseName: m ? (m.houseName || '') : '',
+      wardArea: m ? (m.wardArea || '') : '',
+      mobile: m ? (m.mobile || '') : '',
+      months: paidMonthsList,
+      funds: paidFundsOut,
+      oldBalancePay: Number(opts.oldBalancePay || 0),
+      totalAmount: totalAmount,
+      mode: opts.mode,
+      collectedBy: opts.collectedBy || ca.fullName || 'Admin',
+      collectedRole: ca.role || '',
+      remainingPending: remainingPending,
+      monthlyPendingTotal: monthlyPendingTotal,
+      specialPendingTotal: specialPendingTotal,
+      remainingMonths: remMonthsAll.map(x => x.ym),
+      remainingMonthsAll: remMonthsAll,
+      oldBalanceRemaining: newOldRem,
+      paidFuture: newPaidFuture,
+      fundPaid: newFundPaid,
+      isOfflineQueued: true
+    };
+  }
+
+  function enqueueOfflineCollection(opts) {
+    const finalReceiptNo = formatOfflineReceiptNo(opts.receiptNo, opts.manualReceiptNo);
+    const localRec = buildLocalOfflineReceiptObject({ ...opts, finalReceiptNo });
+    const q = getOfflineQueue();
+    q.push({
+      clientTxId: opts.clientTxId,
+      createdAt: Date.now(),
+      deviceCode: getDeviceCode(),
+      memberId: localRec.memberId,
+      memberName: localRec.memberName,
+      houseName: localRec.houseName,
+      wardArea: localRec.wardArea,
+      mobile: localRec.mobile,
+      receiptNo: finalReceiptNo,
+      manualReceiptNo: !!opts.manualReceiptNo,
+      date: opts.date,
+      months: opts.months,
+      funds: opts.funds,
+      oldBalancePay: Number(opts.oldBalancePay || 0),
+      totalAmount: localRec.totalAmount,
+      mode: opts.mode,
+      collectedBy: localRec.collectedBy,
+      collectedRole: localRec.collectedRole,
+      note: opts.note || '',
+      status: 'pending',
+      errorMsg: '',
+      attempts: 0
+    });
+    saveOfflineQueue(q);
+    registerBackgroundSyncTag();
+    const nextCounter = incrementReceiptNoClient(finalReceiptNo);
+    document.getElementById('collectWorkArea').classList.add('hidden');
+    STATE.lastReceipt = localRec;
+    openReceiptModal(localRec, false);
+    setTimeout(() => applyLocalCollectionPatch(localRec, nextCounter), 60);
+    toast('📴 ഓഫ്‌ലൈൻ രസീത് സേവ് ചെയ്തു! നെറ്റ് കിട്ടുമ്പോൾ തനിയെ സിങ്ക് ആകും.');
+  }
+
+  async function processOfflineQueue(silent = true) {
+    if (STATE.offlineSyncing) return false;
+    if (!STATE.sessionToken || navigator.onLine === false) {
+      updateOfflineQueueUI();
+      return false;
+    }
+    const q = getOfflineQueue();
+    const pendingItems = q.filter(x => x.status === 'pending');
+    if (pendingItems.length === 0) {
+      updateOfflineQueueUI();
+      return false;
+    }
+
+    STATE.offlineSyncing = true;
+    updateOfflineQueueUI();
+    try {
+      const batch = pendingItems.slice(0, 25);
+      const res = await apiCall('syncOfflineBatch', { items: batch }, silent ? '' : 'ഓഫ്‌ലൈൻ രസീതുകൾ സിങ്ക് ചെയ്യുന്നു...', silent, { timeoutMs: 28000, suppressNetToast: silent });
+      const results = (res && res.results) || [];
+      const resByTx = {};
+      results.forEach(r => { if (r && r.clientTxId) resByTx[r.clientTxId] = r; });
+
+      const currentQ = getOfflineQueue();
+      const remainingQ = [];
+      let syncedNow = 0;
+      let conflictNow = 0;
+
+      currentQ.forEach(item => {
+        const r = resByTx[item.clientTxId];
+        if (!r) { remainingQ.push(item); return; }
+        if (r.ok) {
+          syncedNow++;
+        } else if (r.conflict) {
+          conflictNow++;
+          item.status = 'conflict';
+          item.conflictType = r.conflictType || '';
+          item.errorMsg = r.error || 'കോൺഫ്ലിക്റ്റ് കണ്ടെത്തി.';
+          remainingQ.push(item);
+        } else {
+          item.attempts = Number(item.attempts || 0) + 1;
+          item.errorMsg = r.error || '';
+          remainingQ.push(item);
+        }
+      });
+
+      saveOfflineQueue(remainingQ);
+
+      if (syncedNow > 0) {
+        if (res.nextReceiptNo && STATE.adminData && STATE.adminData.settings) {
+          STATE.adminData.settings.nextReceiptNo = res.nextReceiptNo;
+        }
+        toast(`✅ ഓഫ്‌ലൈൻ ക്യൂവിലെ ${syncedNow} രസീത് Google Sheet-ലേക്ക് സിങ്ക് ആയി!`);
+        refreshAdminData(true);
+      }
+      if (conflictNow > 0) {
+        toast(`⚠️ ${conflictNow} ഓഫ്‌ലൈൻ രസീതിൽ ശ്രദ്ധിക്കേണ്ടതുണ്ട് — ക്യൂ തുറന്നു പരിശോധിക്കുക.`);
+      }
+
+      if (remainingQ.some(x => x.status === 'pending') && syncedNow > 0) {
+        setTimeout(() => processOfflineQueue(true), 500);
+      }
+      return syncedNow > 0;
+    } catch (e) {
+      return false;
+    } finally {
+      STATE.offlineSyncing = false;
+      updateOfflineQueueUI();
+    }
+  }
+
+  function reapplyPendingQueueOverlay(d) {
+    const q = getOfflineQueue().filter(x => x.status === 'pending');
+    if (!q.length || !d) return;
+    const existingRecNos = new Set((d.allReceipts || []).map(r => r.receiptNo));
+    const fundsArr = d.funds || [];
+    q.forEach(item => {
+      if (existingRecNos.has(item.receiptNo)) return;
+      const m = item.memberId !== 'GUEST' ? STATE.memberMap.get(item.memberId) : null;
+      const fundsOut = (item.funds || []).map(f => {
+        const fObj = STATE.fundMap.get(f.fundId);
+        if (fObj) fObj.totalCollected = Number(fObj.totalCollected || 0) + Number(f.amount || 0);
+        return { fundId: f.fundId, fundName: fObj ? fObj.fundName : f.fundId, amount: Number(f.amount || 0) };
+      });
+      if (m) {
+        const paidByM = {};
+        (item.months || []).forEach(x => { paidByM[x.ym] = (paidByM[x.ym] || 0) + Number(x.amount || 0); });
+        m.oldBalanceRemaining = Math.max(0, Number(m.oldBalanceRemaining || 0) - Number(item.oldBalancePay || 0));
+        if (Array.isArray(m.pendingMonthsAll)) {
+          const nextAll = [];
+          m.pendingMonthsAll.forEach(pm => {
+            const left = Math.max(0, Number(pm.amount || 0) - (paidByM[pm.ym] || 0));
+            if (left > 0) nextAll.push({ ...pm, amount: left });
+          });
+          m.pendingMonthsAll = nextAll;
+          m.pendingMonths = nextAll.map(x => x.ym);
+          m.monthlyPendingTotal = m.oldBalanceRemaining + nextAll.reduce((a, x) => a + Number(x.amount || 0), 0);
+        }
+        const curInt = ymToIntClient(d.currentYM || item.date.slice(0, 7));
+        if (!m.paidFuture) m.paidFuture = {};
+        (item.months || []).forEach(x => {
+          if (ymToIntClient(x.ym) > curInt) m.paidFuture[x.ym] = Number(m.paidFuture[x.ym] || 0) + Number(x.amount || 0);
+        });
+        if (!m.fundPaid) m.fundPaid = {};
+        fundsOut.forEach(f => { m.fundPaid[f.fundId] = Number(m.fundPaid[f.fundId] || 0) + f.amount; });
+        let spPend = 0;
+        m.fundStatuses = fundsArr.map(f => {
+          const paidAmt = Number(m.fundPaid[f.fundId] || 0);
+          const rem = (f.fundType === 'FIXED_ALL' && f.status === 'Active' && m.status === 'Active')
+            ? Math.max(0, Number(f.targetAmount || 0) - paidAmt) : 0;
+          spPend += rem;
+          return { fundId: f.fundId, fundName: f.fundName, fundType: f.fundType, targetAmount: f.targetAmount, paidAmount: paidAmt, remainingAmount: rem };
+        });
+        m.specialPendingTotal = spPend;
+        m.totalPending = Number(m.monthlyPendingTotal || 0) + spPend;
+      }
+      const recEntry = {
+        receiptNo: item.receiptNo, date: item.date, memberId: item.memberId, memberName: item.memberName,
+        relationName: m ? m.relationName : '', houseName: item.houseName || '', wardArea: item.wardArea || '',
+        mobile: item.mobile || '', months: (item.months || []).map(x => x.ym), funds: fundsOut,
+        oldBalancePaid: Number(item.oldBalancePay || 0), total: Number(item.totalAmount || 0),
+        mode: item.mode || 'Cash', collectedBy: item.collectedBy || 'Admin', collectedRole: item.collectedRole || '',
+        isOfflineQueued: true
+      };
+      recEntry._q = [recEntry.receiptNo, recEntry.memberId, recEntry.memberName, recEntry.houseName, recEntry.wardArea, recEntry.mobile].join(' ').toLowerCase();
+      STATE.receiptMap.set(recEntry.receiptNo, recEntry);
+      d.allReceipts = [recEntry, ...(d.allReceipts || [])];
+      d.recentReceipts = d.allReceipts.slice(0, 30);
+    });
+  }
+
+  /* ==================== 0ms INSTANT MEMBER COLLECTION & LOCAL PATCH ==================== */
+  function buildInstantCollectLedgerFromCache(m) {
+    const d = STATE.adminData;
+    const curInt = ymToIntClient(d.currentYM);
+    const rate = Number(m.monthlyRate || 0);
+    const paidFuture = m.paidFuture || {};
+    const upcomingMonths = [];
+    if (m.status === 'Active' && rate > 0) {
+      for (let off = 1; off <= 12; off++) {
+        const ym = intToYMClient(curInt + off);
+        const paidAmt = Number(paidFuture[ym] || 0);
+        const rem = rate - paidAmt;
+        if (rem > 0) upcomingMonths.push({ ym, amount: rem, expectedFee: rate, paidAmount: paidAmt, isPartial: paidAmt > 0 });
+      }
+    }
+    return {
+      member: {
+        memberId: m.memberId, memberName: m.memberName, relationName: m.relationName,
+        houseName: m.houseName, wardArea: m.wardArea, mobile: m.mobile,
+        monthlyRate: rate, oldBalance: m.oldBalance, oldBalanceRemaining: m.oldBalanceRemaining,
+        joinMonth: m.joinMonth, status: m.status
+      },
+      pendingMonthsAll: Array.isArray(m.pendingMonthsAll) ? m.pendingMonthsAll : [],
+      upcomingMonths: upcomingMonths,
+      fundStatuses: m.fundStatuses || [],
+      monthlyPendingTotal: m.monthlyPendingTotal,
+      specialPendingTotal: m.specialPendingTotal,
+      totalPending: m.totalPending
+    };
+  }
+
   function openGuestDonationMode() {
     STATE.isGuestCollect = true; STATE.selectedCollectLedger = null;
     document.getElementById('collectWorkArea').classList.remove('hidden');
     document.getElementById('colMName').textContent = '🎁 പൊതു സംഭാവന / പ്രത്യേക ഫണ്ട്';
     document.getElementById('colMId').textContent = 'GUEST';
+    const refBtn = document.getElementById('colLiveRefreshBtn');
+    if (refBtn) refBtn.classList.add('hidden');
     document.getElementById('colMInfo').textContent = 'മഹല്ല് മെമ്പർ അല്ലാത്തവരിൽ നിന്നോ പൊതുവായോ ലഭിക്കുന്ന സംഭാവനകൾക്ക് രസീത് നൽകാം.';
     document.getElementById('colGuestNameBox').classList.remove('hidden');
     document.getElementById('colGuestName').value = '';
@@ -2145,38 +2738,62 @@
     document.getElementById('colUpcomingMonths').innerHTML = '';
     document.getElementById('colOldBalPay').value = 0;
     renderCollectFundsUI(null);
-    document.getElementById('colReceiptNo').value = STATE.adminData.settings.nextReceiptNo;
+    STATE.autoSuggestedReceiptNo = STATE.adminData.settings.nextReceiptNo;
+    STATE.receiptNoManuallyEdited = false;
+    document.getElementById('colReceiptNo').value = STATE.autoSuggestedReceiptNo;
     recalcCollectTotal();
   }
 
-  async function loadMemberForCollection(memberId) {
+  function renderCollectWorkArea(l) {
+    STATE.selectedCollectLedger = l;
+    const m = l.member;
+    document.getElementById('collectWorkArea').classList.remove('hidden');
+    document.getElementById('colGuestNameBox').classList.add('hidden');
+    document.getElementById('colMonthlyBlock').classList.remove('hidden');
+    const refBtn = document.getElementById('colLiveRefreshBtn');
+    if (refBtn) refBtn.classList.remove('hidden');
+    document.getElementById('colMName').textContent = m.memberName + (m.relationName ? ' (' + m.relationName + ')' : '');
+    document.getElementById('colMId').textContent = m.memberId;
+    document.getElementById('colMInfo').innerHTML = `🏠 <b>${esc(m.houseName || '-')}</b> | വാർഡ്: <b>${esc(m.wardArea || '-')}</b> | 📱 <b>${esc(m.mobile || 'ഇല്ല')}</b> | മാസവരി: <b>₹${m.monthlyRate}</b>`;
+
+    document.getElementById('colPendingMonths').innerHTML = l.pendingMonthsAll.length === 0
+      ? '<div style="font-size:0.82rem;color:var(--primary);grid-column:1/-1;">മാസവരി കുടിശ്ശിക ഒന്നുമില്ല ✓</div>'
+      : l.pendingMonthsAll.map(pm => `<label class="fee-check ${pm.isPartial?'partial-chk':'pending-chk'}"><input type="checkbox" class="month-chk" data-ym="${pm.ym}" data-amt="${pm.amount}" checked onchange="recalcCollectTotal()" /><div><b>${formatYM(pm.ym)}</b><div style="font-size:0.75rem;color:var(--danger);">₹${pm.amount}</div></div></label>`).join('');
+
+    document.getElementById('colUpcomingMonths').innerHTML = l.upcomingMonths.length === 0
+      ? '<div style="font-size:0.8rem;color:var(--primary);grid-column:1/-1;">അടുത്ത 12 മാസവും അടച്ചു ✓</div>'
+      : l.upcomingMonths.map(um => `<label class="fee-check ${um.isPartial?'partial-chk':'advance-chk'}"><input type="checkbox" class="month-chk adv-chk" data-ym="${um.ym}" data-amt="${um.amount}" onchange="recalcCollectTotal()" /><div><b>${formatYM(um.ym)}</b><div style="font-size:0.75rem;color:var(--accent);">₹${um.amount}</div></div></label>`).join('');
+
+    const ob = document.getElementById('colOldBalBox');
+    if (m.oldBalanceRemaining > 0) { ob.classList.remove('hidden'); document.getElementById('colOldBalRem').textContent = m.oldBalanceRemaining; document.getElementById('colOldBalPay').value = 0; }
+    else { ob.classList.add('hidden'); document.getElementById('colOldBalPay').value = 0; }
+
+    renderCollectFundsUI(l);
+    STATE.autoSuggestedReceiptNo = STATE.adminData.settings.nextReceiptNo;
+    STATE.receiptNoManuallyEdited = false;
+    document.getElementById('colReceiptNo').value = STATE.autoSuggestedReceiptNo;
+    document.getElementById('colNote').value = '';
+    recalcCollectTotal();
+  }
+
+  async function loadMemberForCollection(memberId, forceLive = false) {
     document.getElementById('colSearchResults').innerHTML = '';
     STATE.isGuestCollect = false;
+    const cachedM = STATE.memberMap.get(memberId);
+    // 0 ms INSTANT OPEN from in-memory admin data!
+    if (!forceLive && cachedM && Array.isArray(cachedM.pendingMonthsAll)) {
+      renderCollectWorkArea(buildInstantCollectLedgerFromCache(cachedM));
+      return;
+    }
     try {
       const res = await apiCall('getMemberLedger', { memberId }, 'കണക്കുകൾ എടുക്കുന്നു...');
-      const l = res.data; STATE.selectedCollectLedger = l;
-      const m = l.member;
-      document.getElementById('collectWorkArea').classList.remove('hidden');
-      document.getElementById('colGuestNameBox').classList.add('hidden');
-      document.getElementById('colMonthlyBlock').classList.remove('hidden');
-      document.getElementById('colMName').textContent = m.memberName + (m.relationName ? ' (' + m.relationName + ')' : '');
-      document.getElementById('colMId').textContent = m.memberId;
-      document.getElementById('colMInfo').innerHTML = `🏠 <b>${esc(m.houseName || '-')}</b> | വാർഡ്: <b>${esc(m.wardArea || '-')}</b> | 📱 <b>${esc(m.mobile || 'ഇല്ല')}</b> | മാസവരി: <b>₹${m.monthlyRate}</b>`;
-
-      document.getElementById('colPendingMonths').innerHTML = l.pendingMonthsAll.length === 0
-        ? '<div style="font-size:0.82rem;color:var(--primary);grid-column:1/-1;">മാസവരി കുടിശ്ശിക ഒന്നുമില്ല ✓</div>'
-        : l.pendingMonthsAll.map(pm => `<label class="fee-check ${pm.isPartial?'partial-chk':'pending-chk'}"><input type="checkbox" class="month-chk" data-ym="${pm.ym}" data-amt="${pm.amount}" checked onchange="recalcCollectTotal()" /><div><b>${formatYM(pm.ym)}</b><div style="font-size:0.75rem;color:var(--danger);">₹${pm.amount}</div></div></label>`).join('');
-
-      document.getElementById('colUpcomingMonths').innerHTML = l.upcomingMonths.map(um => `<label class="fee-check advance-chk"><input type="checkbox" class="month-chk adv-chk" data-ym="${um.ym}" data-amt="${um.amount}" onchange="recalcCollectTotal()" /><div><b>${formatYM(um.ym)}</b><div style="font-size:0.75rem;color:var(--accent);">₹${um.amount}</div></div></label>`).join('');
-
-      const ob = document.getElementById('colOldBalBox');
-      if (m.oldBalanceRemaining > 0) { ob.classList.remove('hidden'); document.getElementById('colOldBalRem').textContent = m.oldBalanceRemaining; document.getElementById('colOldBalPay').value = 0; }
-      else { ob.classList.add('hidden'); document.getElementById('colOldBalPay').value = 0; }
-
-      renderCollectFundsUI(l);
-      document.getElementById('colReceiptNo').value = STATE.adminData.settings.nextReceiptNo;
-      recalcCollectTotal();
+      renderCollectWorkArea(res.data);
     } catch (e) {}
+  }
+
+  function reloadSelectedCollectMemberLive() {
+    if (STATE.isGuestCollect || !STATE.selectedCollectLedger || !STATE.selectedCollectLedger.member) return;
+    loadMemberForCollection(STATE.selectedCollectLedger.member.memberId, true);
   }
 
   function renderCollectFundsUI(ledger) {
@@ -2220,6 +2837,71 @@
     document.getElementById('colGrandTotal').textContent = '₹' + tot;
   }
 
+  function applyLocalCollectionPatch(rec, nextRecNo) {
+    if (!STATE.adminData || !rec) return;
+    const d = STATE.adminData;
+    d.settings.nextReceiptNo = nextRecNo;
+    d.settings.lastReceiptNo = rec.receiptNo;
+    const m = rec.memberId !== 'GUEST' ? STATE.memberMap.get(rec.memberId) : null;
+    if (m) {
+      const prevPend = Number(m.totalPending || 0);
+      const newPend = Number(rec.remainingPending || 0);
+      d.stats.totalPendingAll = Math.max(0, Number(d.stats.totalPendingAll || 0) - Math.max(0, prevPend - newPend));
+      m.totalPending = newPend;
+      if (rec.monthlyPendingTotal !== undefined) m.monthlyPendingTotal = Number(rec.monthlyPendingTotal);
+      if (rec.specialPendingTotal !== undefined) m.specialPendingTotal = Number(rec.specialPendingTotal);
+      if (Array.isArray(rec.remainingMonths)) m.pendingMonths = rec.remainingMonths;
+      if (Array.isArray(rec.remainingMonthsAll)) m.pendingMonthsAll = rec.remainingMonthsAll;
+      if (rec.oldBalanceRemaining !== undefined) m.oldBalanceRemaining = Number(rec.oldBalanceRemaining);
+      if (rec.paidFuture && typeof rec.paidFuture === 'object') m.paidFuture = rec.paidFuture;
+      if (rec.fundPaid && typeof rec.fundPaid === 'object') {
+        m.fundPaid = rec.fundPaid;
+        const fundsArr = d.funds || [];
+        m.fundStatuses = fundsArr.map(f => {
+          const paidAmt = Number(m.fundPaid[f.fundId] || 0);
+          const rem = (f.fundType === 'FIXED_ALL' && f.status === 'Active' && m.status === 'Active')
+            ? Math.max(0, Number(f.targetAmount || 0) - paidAmt) : 0;
+          return { fundId: f.fundId, fundName: f.fundName, fundType: f.fundType, targetAmount: f.targetAmount, paidAmount: paidAmt, remainingAmount: rem };
+        });
+      }
+      m.allTimePaidTotal = Number(m.allTimePaidTotal || 0) + Number(rec.totalAmount || 0);
+      m.paymentCount = Number(m.paymentCount || 0) + 1;
+    }
+
+    let fundsAdded = 0;
+    (rec.funds || []).forEach(pf => {
+      fundsAdded += Number(pf.amount || 0);
+      const fObj = STATE.fundMap.get(pf.fundId);
+      if (fObj) fObj.totalCollected = Number(fObj.totalCollected || 0) + Number(pf.amount || 0);
+    });
+    if (fundsAdded > 0) d.stats.specialFundsTotalAll = Number(d.stats.specialFundsTotalAll || 0) + fundsAdded;
+    if (rec.date === d.today) d.stats.todayCollection = Number(d.stats.todayCollection || 0) + Number(rec.totalAmount || 0);
+    if ((rec.date || '').startsWith(d.currentYM)) d.stats.monthCollection = Number(d.stats.monthCollection || 0) + Number(rec.totalAmount || 0);
+
+    const recEntry = {
+      receiptNo: rec.receiptNo, date: rec.date, memberId: rec.memberId, memberName: rec.memberName,
+      relationName: rec.relationName || '', houseName: rec.houseName || '', wardArea: rec.wardArea || '',
+      mobile: rec.mobile || '', months: rec.months || [], funds: rec.funds || [],
+      oldBalancePaid: Number(rec.oldBalancePay || 0), total: Number(rec.totalAmount || 0),
+      mode: rec.mode || 'Cash', collectedBy: rec.collectedBy || 'Admin', collectedRole: rec.collectedRole || '',
+      isOfflineQueued: !!rec.isOfflineQueued
+    };
+    recEntry._q = [recEntry.receiptNo, recEntry.memberId, recEntry.memberName, recEntry.houseName, recEntry.wardArea, recEntry.mobile].join(' ').toLowerCase();
+    STATE.receiptMap.set(recEntry.receiptNo, recEntry);
+    d.allReceipts = [recEntry, ...(d.allReceipts || [])];
+    d.recentReceipts = d.allReceipts.slice(0, 30);
+    if (d.stats && d.stats.totalReceiptsCount !== undefined) d.stats.totalReceiptsCount = Number(d.stats.totalReceiptsCount) + 1;
+
+    document.getElementById('stToday').textContent = '₹' + d.stats.todayCollection;
+    document.getElementById('stMonth').textContent = '₹' + d.stats.monthCollection;
+    document.getElementById('stPending').textContent = '₹' + d.stats.totalPendingAll;
+    document.getElementById('stFunds').textContent = '₹' + d.stats.specialFundsTotalAll;
+    document.getElementById('colReceiptNo').value = nextRecNo;
+
+    // Defer localStorage JSON stringify so Receipt Modal renders with 0 lag!
+    setTimeout(() => { saveAdminCache(d); }, 450);
+  }
+
   async function submitCollection() {
     if (STATE.busy) return;
     const months = []; document.querySelectorAll('.month-chk:checked').forEach(c => months.push({ ym: c.dataset.ym, amount: Number(c.dataset.amt) }));
@@ -2239,17 +2921,36 @@
     if (months.length === 0 && funds.length === 0 && oldBalancePay <= 0) return toast('കുറഞ്ഞത് ഒരു ഇനമെങ്കിലും തിരഞ്ഞെടുക്കുക.');
     if (!receiptNo) return toast('രസീത് നമ്പർ നൽകുക.');
 
+    const clientTxId = makeClientTxId();
+    const manualReceiptNo = !!(STATE.receiptNoManuallyEdited && receiptNo !== STATE.autoSuggestedReceiptNo);
+    const offlineOpts = {
+      clientTxId, isGuest: STATE.isGuestCollect, ledger: STATE.selectedCollectLedger,
+      receiptNo, manualReceiptNo, date, months, funds, oldBalancePay, mode, collectedBy, note
+    };
+
+    // 1. Offline right now -> instant local save + auto-sync queue (0 ms!)
+    if (navigator.onLine === false) {
+      enqueueOfflineCollection(offlineOpts);
+      return;
+    }
+
+    // 2. Online -> fast single-member save with idempotent clientTxId & 22s timeout; auto-queues on network drop!
     STATE.busy = true;
     try {
       const res = await apiCall('collectPayment', {
         memberId: STATE.isGuestCollect ? 'GUEST' : STATE.selectedCollectLedger.member.memberId,
-        receiptNo, date, months, funds, oldBalancePay, mode, collectedBy, note
-      }, 'രസീത് സേവ് ചെയ്യുന്നു...');
+        receiptNo, date, months, funds, oldBalancePay, mode, collectedBy, note,
+        clientTxId, deviceCode: getDeviceCode()
+      }, 'രസീത് സേവ് ചെയ്യുന്നു...', false, { timeoutMs: 22000, suppressNetToast: true });
       document.getElementById('collectWorkArea').classList.add('hidden');
       STATE.lastReceipt = res.receipt;
       openReceiptModal(res.receipt, false);
-      refreshAdminData(true);
-    } catch (e) {} finally { STATE.busy = false; }
+      setTimeout(() => applyLocalCollectionPatch(res.receipt, res.nextReceiptNo), 60);
+    } catch (e) {
+      if (e && e.isNetworkError) {
+        enqueueOfflineCollection(offlineOpts);
+      }
+    } finally { STATE.busy = false; }
   }
 
   /* ==================== RECEIPT MODAL ==================== */
@@ -2361,6 +3062,8 @@
     const si = document.getElementById('rcSignImg');
     if (resolvedSig.signature) { si.src = resolvedSig.signature; si.style.display = 'block'; } else si.style.display = 'none';
     document.getElementById('rcSignLbl').textContent = resolvedSig.signLabel || 'സെക്രട്ടറി / ട്രഷറർ';
+    const offB = document.getElementById('rcOfflineBadge');
+    if (offB) offB.classList.toggle('hidden', !r.isOfflineQueued);
     STATE.lastReceiptBlob = null;
     STATE.lastReceiptBlobNo = '';
     openModal('receiptModal');
@@ -2378,7 +3081,22 @@
   }
 
   async function makeReceiptBlob() {
-    const c = await html2canvas(document.getElementById('receiptCanvasArea'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    const targetEl = document.getElementById('receiptCanvasArea');
+    // Skip cloning 98% of page DOM (admin tables, member directory, other modals) -> 5x-10x faster!
+    const c = await html2canvas(targetEl, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      ignoreElements: (el) => {
+        if (!el || !el.tagName) return false;
+        const id = el.id || '';
+        if (id === 'adminSection' || id === 'publicSection' || id === 'printReportArea' || id === 'loader' || id === 'toast' || id === 'pageFooter' || id === 'pwaInstallBanner') return true;
+        if (el.tagName === 'HEADER' || el.tagName === 'FOOTER') return true;
+        if (el.classList && el.classList.contains('modal-backdrop') && id !== 'receiptModal') return true;
+        return false;
+      }
+    });
     return await new Promise(res => c.toBlob(res, 'image/png'));
   }
   async function getReadyReceiptBlob() {
@@ -3530,7 +4248,12 @@
         }
       } catch (e) {}
 
-      // Sync fresh live data silently in background (keeps cached UI visible on temporary offline!)
+      // Auto-sync any pending offline receipts FIRST, start 60s loop, then refresh live data silently
+      updateOfflineQueueUI();
+      startOfflineAutoSyncLoop();
+      if (navigator.onLine !== false && getOfflineQueue().some(x => x.status === 'pending')) {
+        processOfflineQueue(true);
+      }
       apiCall('getAdminData', { sessionToken: tokObj.t }, '', true).then(res => {
         if (!STATE.sessionToken) return;
         STATE.adminData = res.data;
@@ -3653,9 +4376,31 @@
       }
     }
 
+    window.addEventListener('online', () => {
+      updateOfflineQueueUI();
+      if (STATE.sessionToken) processOfflineQueue(true);
+    });
+    window.addEventListener('offline', () => {
+      updateOfflineQueueUI();
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        if (ev && ev.data && ev.data.type === 'MAHALLU_TRIGGER_OFFLINE_SYNC') {
+          if (STATE.sessionToken) processOfflineQueue(true);
+        }
+      });
+    }
+    updateOfflineQueueUI();
+
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && STATE.bulkQueue.active && STATE.bulkQueue.awaiting) {
-        STATE.bulkQueue.awaiting = false; renderBulkStep();
+      if (!document.hidden) {
+        updateOfflineQueueUI();
+        if (STATE.sessionToken && navigator.onLine !== false && getOfflineQueue().some(x => x.status === 'pending')) {
+          processOfflineQueue(true);
+        }
+        if (STATE.bulkQueue.active && STATE.bulkQueue.awaiting) {
+          STATE.bulkQueue.awaiting = false; renderBulkStep();
+        }
       }
     });
   });
